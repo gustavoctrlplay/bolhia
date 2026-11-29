@@ -1,6 +1,14 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head>
+  <meta charset=utf8>
+  <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+  
+  
+  
+  <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Bolhia</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="apple-touch-icon" href="logo.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
 <style>
 /* Layout: palco 3D + painel de missão lado a lado; empilha no celular. Explicações abaixo. */
@@ -144,6 +152,28 @@ select{width:100%;font:700 15px Nunito,system-ui,sans-serif;padding:10px;border-
 .nums{border-collapse:separate;border-spacing:3px;width:100%;max-width:380px;table-layout:fixed;margin:10px auto 0;font:800 clamp(14px,4vw,20px) ui-monospace,Menlo,Consolas,monospace}
 .nums td{text-align:center;padding:6px 0;background:#fff;border:1px solid var(--line);border-radius:6px}
 .nums td.cur{background:var(--sun);border-color:var(--sun)}
+/* Introdução animada */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2a3a9c 0,#101640 70%);color:#fff;transition:opacity .5s}
+.intro.out{opacity:0;pointer-events:none}
+.intro .fruits span{position:absolute;bottom:-12vh;left:var(--x);font-size:var(--s);opacity:.55;animation:floatup 14s linear infinite;animation-delay:var(--d)}
+@keyframes floatup{to{transform:translateY(-125vh) rotate(360deg)}}
+.introin{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(100%,600px);text-align:center}
+.introbot{font-size:min(30vw,150px);line-height:1;animation:drop .9s cubic-bezier(.3,1.5,.5,1)}
+.mascot.big{animation:drop .9s cubic-bezier(.3,1.5,.5,1)}
+.mascot.big button{width:min(80vw,380px);height:min(70vw,331px)}
+.mascot.fly{position:relative;z-index:60}
+@keyframes drop{from{transform:translateY(-70vh) scale(.6);opacity:0}}
+.ibub{position:relative;background:#fff;color:#17214a;border:3px solid var(--sun);border-radius:18px;padding:14px 18px;width:100%;min-height:5.6em;display:flex;align-items:center;justify-content:center}
+.ibub::before{content:"";position:absolute;left:50%;top:-11px;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom-color:var(--sun)}
+.ibub p{margin:0;font:800 clamp(17px,3.8vw,22px)/1.4 Nunito,system-ui,sans-serif}
+.dots{display:flex;gap:8px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#ffffff55;transition:background .3s,transform .3s}
+.dots i.on{background:var(--sun);transform:scale(1.3)}
+.intro .row{justify-content:center}
+.intro button{border-color:#fff;color:#fff;font-size:16px;padding:12px 20px}
+.intro button.primary{background:var(--sun);border-color:var(--sun);color:#17214a}
+@media (max-height:640px){.mascot.big button{height:min(46vh,331px);width:min(53vh,380px)}}
 /* Bolhia, o mascote: no topo, ao lado do título */
 .hero{display:flex;align-items:center;gap:18px}
 .mascot{position:relative;flex:none}
@@ -168,13 +198,15 @@ button:not(.fruit):not(:disabled):active{transform:scale(.95)}
 
 <div class="wrap">
 <header>
+<audio id="bgm" src="audio.mp3" loop preload="auto" autoplay></audio>
+<button type="button" id="toggleAudio" aria-pressed="false">🔊 Som: ligado</button>
   <div class="hero"><div class="mascot" id="mascot"><button type="button" id="mbtn" aria-label="Conversar com Bolhia"></button><div class="mbubble" id="mbubble" aria-live="polite" hidden></div></div>
   <div class="herotxt"><h1>Bolhia: como as máquinas aprendem</h1>
   <p>Seis descobertas: redes neurais, aprendizado com exemplos, máquinas que lidam com palavras, imagens que nascem do ruído, máquinas que enxergam e agentes que cumprem missões.</p></div></div>
   <nav class="tabs" role="tablist">
-    <button role="tab" id="tab-rede" aria-controls="view-rede">🧠 Rede neural</button>
-    <button role="tab" id="tab-robo" aria-controls="view-robo">🤖 Ensine o robô</button>
     <button role="tab" id="tab-pln" aria-controls="view-pln">💬 Robô leitor</button>
+    <button role="tab" id="tab-robo" aria-controls="view-robo">🤖 Ensine o robô</button>
+    <button role="tab" id="tab-rede" aria-controls="view-rede">🧠 Rede neural</button>
     <button role="tab" id="tab-imagem" aria-controls="view-imagem">🎨 Robô artista</button>
     <button role="tab" id="tab-visao" aria-controls="view-visao">👁️ Robô observador</button>
     <button role="tab" id="tab-agente" aria-controls="view-agente">🧭 Robô agente</button>
@@ -397,6 +429,18 @@ button:not(.fruit):not(:disabled):active{transform:scale(.95)}
   </div>
   <div class="row"><button type="button" id="newkid">Começar outro aluno</button></div>
 </section>
+</div>
+
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introT" hidden>
+  <div class="fruits" aria-hidden="true"><span style="--x:6%;--d:0s;--s:2.2rem">🍎</span><span style="--x:18%;--d:-5s;--s:1.8rem">🍌</span><span style="--x:30%;--d:-9s;--s:2.4rem">🍓</span><span style="--x:44%;--d:-3s;--s:1.9rem">🍉</span><span style="--x:57%;--d:-11s;--s:2.2rem">🍊</span><span style="--x:70%;--d:-7s;--s:1.8rem">🍇</span><span style="--x:82%;--d:-2s;--s:2.4rem">🍐</span><span style="--x:93%;--d:-10s;--s:2rem">🍒</span></div>
+  <div class="introin">
+    <h2 id="introT" class="sr">Apresentação do Bolhia</h2>
+    <div id="introSlot"></div>
+    <div class="introbot" id="introBot" aria-hidden="true" hidden>🤖</div>
+    <div class="ibub"><p id="introTxt" aria-hidden="true"></p><span class="sr" id="introSr" aria-live="polite"></span></div>
+    <div class="dots" id="introDots" aria-hidden="true"></div>
+    <div class="row"><button type="button" class="primary" id="introNext">Próximo ▶</button><button type="button" id="introSkip">Pular</button></div>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -897,9 +941,9 @@ newMap();
 
 /* ---------- cartão do inventor ---------- */
 const ROBOTS=[
- ['rede','🧠','Rede neural','Use "Treinar rápido" até o fim.','Uma rede neural aprende ajustando suas ligações.'],
- ['robo','🤖','Ensine o robô','Dê a aula e faça a prova.','Máquinas aprendem com os exemplos que recebem.'],
  ['pln','💬','Robô leitor','Leia uma frase e ensine a resposta.','Computadores buscam pistas nas palavras, e podem errar.'],
+ ['robo','🤖','Ensine o robô','Dê a aula e faça a prova.','Máquinas aprendem com os exemplos que recebem.'],
+ ['rede','🧠','Rede neural','Use "Treinar rápido" até o fim.','Uma rede neural aprende ajustando suas ligações.'],
  ['imagem','🎨','Robô artista','Gere uma imagem até o fim.','Uma imagem pode surgir do ruído, passo a passo.'],
  ['visao','👁️','Robô observador','Desenhe pelo menos 8 quadradinhos.','Para o computador, uma imagem é uma tabela de números.'],
  ['agente','🧭','Robô agente','Cumpra a missão e responda ao robô.','Agentes planejam e agem, com pessoas no controle.']];
@@ -920,6 +964,54 @@ function prize(){
   ROBOTS.forEach(([id,icon])=>{const b=$('tab-'+id);b.classList.toggle('won',done.has(id))});
   if(all)drawCard();
 }
+const bgm = document.getElementById("bgm");
+  const toggleAudio = document.getElementById("toggleAudio");
+
+  bgm.volume = 0.35; // Volume suave para atividade com alunos
+
+  function atualizarBotao() {
+    const tocando = !bgm.paused;
+    toggleAudio.setAttribute("aria-pressed", String(tocando));
+    toggleAudio.textContent = tocando ? "🔊 Som: ligado" : "🔇 Som: desligado";
+  }
+
+  async function tocarMusica() {
+    try {
+      await bgm.play();
+    } catch (e) {
+      // Navegador bloqueou autoplay antes de interação do usuário
+    }
+    atualizarBotao();
+  }
+
+  // Tenta iniciar assim que o script roda
+  tocarMusica();
+
+  // Se o navegador bloqueou no carregamento, tenta no primeiro clique/toque na página
+  function iniciarNoPrimeiroToque() {
+    if (bgm.paused) {
+      tocarMusica();
+    }
+    document.removeEventListener("pointerdown", iniciarNoPrimeiroToque);
+    document.removeEventListener("keydown", iniciarNoPrimeiroToque);
+  }
+
+  document.addEventListener("pointerdown", iniciarNoPrimeiroToque);
+  document.addEventListener("keydown", iniciarNoPrimeiroToque);
+
+  // Botão de ligar/desligar manual
+  toggleAudio.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    if (bgm.paused) {
+      tocarMusica();
+    } else {
+      bgm.pause();
+      atualizarBotao();
+    }
+  });
+
+  bgm.addEventListener("play", atualizarBotao);
+  bgm.addEventListener("pause", atualizarBotao);
 function drawCard(){
   const c=$('cert'),g=c.getContext('2d'),W=c.width,H=c.height;
   const box=(x,y,w,h,r,fill)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fillStyle=fill;g.fill()};
@@ -960,11 +1052,11 @@ if(document.fonts){Promise.all(['800 40px "Baloo 2"','700 30px Nunito','500 30px
 /* ---------- mascote: Bolhia (troque o nome aqui se quiser) ---------- */
 const BOLHIA='Bolhia';
 const bolhia=(()=>{
-  const box=$('mascot'),btn=$('mbtn'),bub=$('mbubble'),noop={visit(){},cheer(){},say(){}};
+  const box=$('mascot'),btn=$('mbtn'),bub=$('mbubble'),noop={visit(){},cheer(){},say(){},hold(){},wave(){}};
   const TIPS={
-    rede:[`Oi, eu sou ${BOLHIA}! 👋 Aperte "Mostrar uma fruta" e veja a rede palpitar.`,'Cada ligação é um botão de volume. Repare nas grossas e nas finas!','Treine rápido e olhe a nota subir.'],
+    rede:['Aperte "Mostrar uma fruta" e veja a rede palpitar. 🧠','Cada ligação é um botão de volume. Repare nas grossas e nas finas!','Treine rápido e olhe a nota subir.'],
     robo:[`Agora você é o professor! Eu vou prestar muita atenção. 🤖`,'Quanto mais certo você ensinar, melhor eu vou na prova.'],
-    pln:['Vou procurar pistas nas suas palavras. Tente me enganar! 😄','Palavras novas eu ainda não conheço. Me ensine!'],
+    pln:['Vamos começar! Vou procurar pistas nas suas palavras. Tente me enganar! 😄','Palavras novas eu ainda não conheço. Me ensine!'],
     imagem:['Vamos ver uma imagem nascer do ruído? ✨','Tente mexer nos passos de limpeza com a barrinha.'],
     visao:['Eu não vejo desenhos, só números! Pinte e olhe a tabela. 🔢','Quanto mais claro o pontinho, maior o número.'],
     agente:['Eu só entrego a missão com a sua permissão. 🧭','Coloque pedras no caminho e veja o que eu faço!']
@@ -1032,12 +1124,14 @@ const bolhia=(()=>{
     }
     requestAnimationFrame(frame);
 
-    let tm=0,cur='rede';const seen=new Set(),n={};
-    function say(text,ms=6500){bub.textContent=text;bub.hidden=false;bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';
+    let tm=0,cur='pln',held=false,pending=null;const seen=new Set(),n={};
+    function say(text,ms=6500){if(held){pending=[text,ms];return}bub.textContent=text;bub.hidden=false;bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';
       clearTimeout(tm);tm=setTimeout(()=>{bub.hidden=true},ms)}
     btn.onclick=()=>{const l=TIPS[cur];n[cur]=((n[cur]||0)+1)%l.length;say(l[n[cur]]);start('wave',1200)};
     return{
       say,
+      wave(){start('wave',1400)},
+      hold(v){held=v;if(!v&&pending){const q=pending;pending=null;say(q[0],q[1])}},
       visit(name){cur=name;
         if(!seen.has(name)){seen.add(name);setTimeout(()=>{if(cur===name){say(TIPS[name][0]);start('wave',1400)}},500)}
         else{bub.hidden=true;start('wave',1000)}},
@@ -1106,9 +1200,59 @@ const bolhia=(()=>{
   renderAll();
 })();
 
+/* ---------- introdução animada ---------- */
+(function(){
+  const intro=$('intro'),mascot=$('mascot'),slot=$('introSlot'),txt=$('introTxt'),sr=$('introSr'),next=$('introNext'),dots=$('introDots');
+  if(location.hash){intro.remove();return}          // link direto para uma atividade: sem apresentação
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STEPS=[
+    ['Oi! Eu sou '+BOLHIA+', um robô curioso. 👋','wave'],
+    ['Eu ainda não sei nada, mas adoro aprender!',null],
+    ['Hoje você vai me ajudar. Vamos passar por 6 atividades e descobrir como as máquinas aprendem.','wave'],
+    ['No final, você ganha o seu cartão de inventor. Vamos nessa?','cheer']];
+  let i=-1,timer=0,full='',pos=0,closing=false;
+  const hasBot=!mascot.hidden;
+  if(hasBot){slot.appendChild(mascot);mascot.classList.add('big')}else $('introBot').hidden=false;
+  bolhia.hold(true);
+  document.documentElement.style.overflow='hidden';document.querySelector('.wrap').inert=true;
+  STEPS.forEach(()=>dots.appendChild(document.createElement('i')));
+  intro.hidden=false;next.focus();
+  function show(n){
+    i=n;clearInterval(timer);full=STEPS[n][0];pos=0;sr.textContent=full;
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===n));
+    next.textContent=n===STEPS.length-1?'Vamos lá! 🚀':'Próximo ▶';
+    const act=STEPS[n][1];if(act==='wave')bolhia.wave();else if(act==='cheer')bolhia.cheer(false);
+    if(reduce){txt.textContent=full;pos=full.length;return}
+    txt.textContent='';timer=setInterval(()=>{pos++;txt.textContent=full.slice(0,pos);if(pos>=full.length)clearInterval(timer)},26)}
+  function advance(){
+    if(closing)return;
+    if(pos<full.length){clearInterval(timer);pos=full.length;txt.textContent=full;return}   // termina de digitar
+    if(i<STEPS.length-1)show(i+1);else finish()}
+  function finish(){
+    if(closing)return;closing=true;clearInterval(timer);
+    const old=hasBot?mascot.getBoundingClientRect():null;
+    document.documentElement.style.overflow='';document.querySelector('.wrap').inert=false;scrollTo(0,0);
+    intro.classList.add('out');
+    if(hasBot){
+      mascot.classList.remove('big');mascot.classList.add('fly');document.querySelector('.hero').prepend(mascot);
+      const nw=mascot.getBoundingClientRect();
+      if(!reduce){
+        mascot.style.transformOrigin='0 0';mascot.style.transition='none';
+        mascot.style.transform=`translate(${old.left-nw.left}px,${old.top-nw.top}px) scale(${old.width/nw.width})`;
+        void mascot.offsetWidth;
+        mascot.style.transition='transform .8s cubic-bezier(.3,1.15,.5,1)';mascot.style.transform='none'}}
+    setTimeout(()=>{
+      mascot.classList.remove('fly');mascot.style.cssText='';intro.remove();
+      bolhia.hold(false);if(hasBot)bolhia.cheer(false);
+      const t=$('tab-pln');if(t)t.focus({preventScroll:true})},reduce?50:850)}
+  next.onclick=advance;$('introSkip').onclick=finish;
+  intro.addEventListener('keydown',e=>{if(e.key==='Escape')finish()});
+  show(0);
+})();
+
 /* ---------- abas ---------- */
-const TABS=['rede','robo','pln','imagem','visao','agente'];
-const fromHash=()=>TABS.find(n=>location.hash==='#'+n)||'rede';
+const TABS=['pln','robo','rede','imagem','visao','agente'];
+const fromHash=()=>TABS.find(n=>location.hash==='#'+n)||TABS[0];
 function tab(name){
   TABS.forEach(n=>{$('view-'+n).hidden=n!==name;$('tab-'+n).setAttribute('aria-selected',n===name)});
   bolhia.visit(name);
