@@ -626,8 +626,8 @@ try{
     net.rotation.y+=(rotY-net.rotation.y)*.12;net.rotation.x+=(rotX-net.rotation.x)*.12;
     if(!reduce)fruit.rotation.y=Math.sin(now/900)*.5;
     if(anim){
-      const t=(now-anim.t0)/1800;
-      links.forEach(k=>{const local=t*2-(anim.back?1-k.l:k.l);k.dot.visible=local>0&&local<1;
+      const t=(now-anim.t0)/(LAST*650);
+      links.forEach(k=>{const local=t*LAST-(anim.back?LAST-1-k.l:k.l);k.dot.visible=local>0&&local<1;
         if(k.dot.visible)k.dot.position.lerpVectors(k.a.position,k.b.position,anim.back?1-local:local)});
       if(t>=1){links.forEach(k=>k.dot.visible=false);const d=anim.done;anim=null;d()}
     }
