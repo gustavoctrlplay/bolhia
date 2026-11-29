@@ -1,0 +1,1127 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bolhia</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: palco 3D + painel de missão lado a lado; empilha no celular. Explicações abaixo. */
+:root{--bg:#eef4ff;--card:#fff;--fg:#17214a;--muted:#56608a;--line:#cdd8f2;--accent:#4b3fd6;--on:#fff;--sun:#ffcc33;--ok:#13804a;--no:#c2362f;--stage:#101640;--stagefg:#eef1ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#090d26;--card:#151c46;--fg:#eef1ff;--muted:#a9b2da;--line:#2c3670;--accent:#8e84ff;--on:#0b0f2c;--ok:#52d795;--no:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#090d26;--card:#151c46;--fg:#eef1ff;--muted:#a9b2da;--line:#2c3670;--accent:#8e84ff;--on:#0b0f2c;--ok:#52d795;--no:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:500 16px/1.55 Nunito,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:'Baloo 2',Nunito,system-ui,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,5vw,3rem);font-weight:800}
+h2{font-size:1.6rem;margin:36px 0 12px}
+h3{font-size:1.15rem}
+header p{margin:6px 0 18px;max-width:62ch;color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.stage{position:relative;height:600px;background:radial-gradient(circle at 50% 40%,#27317a,var(--stage) 75%);border-radius:20px;overflow:hidden;color:var(--stagefg);touch-action:pan-y;cursor:grab}
+.stage canvas{display:block}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:12px;font-weight:800;white-space:pre;line-height:1.3;pointer-events:none;background:#0a0f30d9;padding:2px 8px;border-radius:99px;text-align:center}
+.tag.layer{background:var(--sun);color:#17214a}
+.hint{position:absolute;left:12px;right:12px;bottom:8px;font-size:12px;opacity:.85;pointer-events:none}
+.legend{position:absolute;left:12px;top:10px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px 14px;pointer-events:none}
+.legend i{display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.panel{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+#say{border:3px solid var(--sun);min-height:150px}
+#say p{margin:6px 0 0}
+button{font:800 15px Nunito,system-ui,sans-serif;border:2px solid var(--accent);border-radius:12px;padding:10px 12px;background:transparent;color:var(--fg);cursor:pointer}
+button.primary{background:var(--accent);color:var(--on)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns .primary{grid-column:1/-1}
+.stats{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.stats b{display:block;font:800 1.7rem 'Baloo 2',sans-serif}
+#chart{width:100%;height:90px;display:block;margin-top:6px}
+small{color:var(--muted);display:block}
+label{display:block;font-weight:800;margin-top:10px;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.bar{display:grid;grid-template-columns:100px 1fr 44px;gap:8px;align-items:center;font-size:14px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.bar div{height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.two{margin-top:16px}
+.cols p{margin:6px 0 0}
+.game{margin-top:16px}
+.arena{position:relative;margin-top:12px;border-radius:16px;padding:14px;background:radial-gradient(circle at 50% 0,#27317a,var(--stage) 80%);color:var(--stagefg);overflow:hidden}
+.teach{display:flex;align-items:center;justify-content:center;gap:14px;min-height:96px}
+.bubble{background:#fff;color:#17214a;border-radius:16px;padding:10px 14px;font-weight:800;max-width:320px;min-width:0}
+.robot{position:relative;flex:none;padding-top:16px;animation:float 2.4s ease-in-out infinite}
+.head{width:76px;height:64px;border-radius:20px;background:#b9c4ff;position:relative}
+.head i{position:absolute;top:18px;width:14px;height:16px;border-radius:8px;background:#17214a;left:18px;animation:blink 3.5s infinite}
+.head i+i{left:44px}
+.head b{position:absolute;left:24px;bottom:11px;width:28px;height:6px;border-radius:6px;background:#17214a;transition:.2s}
+.ant{position:absolute;top:0;left:32px;width:12px;height:12px;border-radius:50%;background:var(--sun);box-shadow:0 0 12px var(--sun);animation:glow 1s infinite alternate}
+.ant::after{content:"";position:absolute;left:4px;top:11px;width:4px;height:7px;background:#b9c4ff}
+.robot.happy{animation:jump .5s 2}
+.robot.happy b{height:15px;border-radius:2px 2px 16px 16px}
+.robot.sad{animation:shake .4s 2}
+.robot.sad b{width:16px;left:30px;height:12px;border-radius:50%}
+.belt{height:150px;display:flex;align-items:center;justify-content:center}
+.fruit{border:0;background:none;padding:0;line-height:1;touch-action:none;cursor:grab;user-select:none;position:relative;z-index:2}
+.fruit span{display:block;animation:drop .5s ease-out,wiggle 1.6s .5s ease-in-out infinite}
+.fruit.fly{transition:transform .4s ease-in,opacity .4s}
+.baskets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.basket{background:#8a5a2b;border-color:#d9a35f;color:#fff;border-radius:8px 8px 28px 28px;min-height:76px;padding:10px 4px;transition:transform .15s}
+.basket.over{transform:scale(1.08);border-color:var(--sun);background:#a56d35}
+.basket.got{animation:jump .45s}
+.progress{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;font-weight:800;font-variant-numeric:tabular-nums}
+.progress div{flex:1;min-width:80px;height:12px;background:var(--line);border-radius:8px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--sun);transition:width .4s}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tabs button{flex:1 1 150px;max-width:260px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on)}
+[role=tabpanel]{animation:rise .4s}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+.phases{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.phases li{border:2px solid var(--line);border-radius:99px;padding:4px 14px;font-weight:800}
+.phases li.on{background:var(--sun);border-color:var(--sun);color:#17214a}
+.lab{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+.lab .arena{margin-top:0}
+.map{position:relative;aspect-ratio:1;max-width:100%;margin-top:10px;border-radius:14px;background:var(--stage);overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map line{stroke:#ffcc33;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:6 4;animation:march .6s linear infinite}
+.map span{position:absolute;transform:translate(-50%,-50%);line-height:1;transition:left .6s,top .6s}
+.map span.near{filter:drop-shadow(0 0 6px #ffcc33) drop-shadow(0 0 3px #fff)}
+.map span.new{background:#fff;border-radius:50%;padding:4px;animation:glow .6s infinite alternate}
+@keyframes march{to{stroke-dashoffset:-10}}
+input[type=text]{width:100%;font:700 16px Nunito,system-ui,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg)}
+input[type=text]:focus-visible{outline:3px solid var(--sun)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;align-items:flex-start}
+.chip{border:2px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:800;text-align:center;animation:drop .45s both;transition:.4s;overflow-wrap:anywhere}
+.chip small{font-size:11px}
+.chip.skip{opacity:.45;text-decoration:line-through}
+.chip.up{border-color:var(--ok);transform:translateY(-4px)}
+.chip.down{border-color:var(--no);transform:translateY(4px)}
+.face{font-size:72px;text-align:center;line-height:1.3}
+.face.pop{animation:jump .5s 2}
+.meter{height:14px;border-radius:9px;background:linear-gradient(90deg,#e8606f,#ffcc33,#35c48a);position:relative;margin:0 8px}
+.meter i{position:absolute;top:-5px;left:50%;width:10px;height:24px;margin-left:-5px;border-radius:6px;background:var(--fg);transition:left .8s cubic-bezier(.3,1.6,.5,1)}
+.cloud{margin-top:12px}
+.cloud div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-weight:800;overflow-wrap:anywhere}
+#good{color:var(--ok)}#bad{color:var(--no)}
+#art{display:block;width:min(100%,360px);aspect-ratio:1;margin:14px auto 0;border-radius:16px;image-rendering:pixelated;border:4px solid var(--line)}
+#art.done{animation:jump .5s;border-color:var(--sun)}
+#picks button,.guesses button{font-size:26px;padding:6px 10px}
+#picks button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun)}
+select{width:100%;font:700 15px Nunito,system-ui,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);margin:4px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;max-width:420px;margin:10px auto 0}
+.grid button{aspect-ratio:1;padding:0;border:0;border-radius:10px;background:var(--line);font-size:clamp(20px,6vw,34px);line-height:1}
+.grid button.plan{background:var(--sun);animation:glow .7s infinite alternate}
+.grid button.me{background:var(--accent)}
+.grid button.me span{display:block;animation:jump .35s}
+.log{list-style:none;padding:0;margin:8px 0 0;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.log li{border:1px solid var(--line);border-radius:10px;padding:6px 10px;animation:rise .3s}
+.prize{margin-top:32px;border:3px solid var(--sun)}
+.prize h2{margin-top:0}
+.stamps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.stamps li{border:2px dashed var(--line);border-radius:12px;padding:8px 10px;font-weight:800}
+.stamps li small{font-weight:500}
+.stamps li.ok{border:2px solid var(--ok);animation:pop .5s}
+#cert{display:block;width:100%;max-width:760px;height:auto;margin:14px auto 0;border-radius:10px;border:1px solid var(--line)}
+.tabs button.won::after{content:" ✅"}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--sun);color:#17214a;font-weight:800;border-radius:99px;padding:10px 18px;z-index:20;text-align:center;max-width:92vw;animation:rise .4s}
+#certimg{display:block;width:100%;max-width:760px;margin:0 auto;border-radius:10px;border:1px solid var(--line);-webkit-touch-callout:default}
+.confetti{position:absolute;top:-12px;width:9px;height:14px;pointer-events:none;animation:fall 1.8s ease-in forwards}
+.pop{animation:pop .35s}
+/* Robô observador: grade de pixels */
+.pix{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;width:min(100%,360px);aspect-ratio:1;margin:12px auto 0;padding:2px;background:var(--line);border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pix button{padding:0;min-width:0;border:0;border-radius:4px;font:800 clamp(12px,3.6vw,20px) ui-monospace,Menlo,Consolas,monospace;color:transparent;line-height:1}
+.pix.shownum button{color:var(--tc)}
+.pix button:focus-visible{outline:3px solid var(--sun);outline-offset:-3px;position:relative;z-index:1}
+.pix button.cur{box-shadow:inset 0 0 0 3px var(--sun)}
+.brush{display:flex;flex-wrap:wrap;gap:8px}
+.brush button{display:flex;align-items:center;gap:8px;padding:6px 10px}
+.brush button[aria-pressed="true"]{background:var(--sun);border-color:var(--sun)}
+.brush i{width:22px;height:22px;border-radius:6px;border:2px solid var(--fg);display:inline-block}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700}
+.chk input{width:20px;height:20px}
+.nums{border-collapse:separate;border-spacing:3px;width:100%;max-width:380px;table-layout:fixed;margin:10px auto 0;font:800 clamp(14px,4vw,20px) ui-monospace,Menlo,Consolas,monospace}
+.nums td{text-align:center;padding:6px 0;background:#fff;border:1px solid var(--line);border-radius:6px}
+.nums td.cur{background:var(--sun);border-color:var(--sun)}
+/* Bolhia, o mascote: no topo, ao lado do título */
+.hero{display:flex;align-items:center;gap:18px}
+.mascot{position:relative;flex:none}
+.mascot button{width:176px;height:153px;padding:0;border:0;border-radius:24px;background:transparent;line-height:0;cursor:pointer;display:block}
+.mascot canvas{width:100%;height:100%;display:block}
+.mbubble{position:absolute;left:6px;top:calc(100% - 6px);z-index:15;pointer-events:none;width:max-content;max-width:min(290px,calc(100vw - 32px));background:#fff;color:#17214a;border:2px solid var(--sun);border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px;line-height:1.35;animation:rise .3s}
+.mbubble::before{content:"";position:absolute;left:62px;top:-8px;border:6px solid transparent;border-top:0;border-bottom-color:var(--sun)}
+@media (max-width:640px){.hero{flex-direction:column;text-align:center;gap:4px}.mascot button{width:140px;height:122px}.mbubble{left:50%;transform:translateX(-50%);animation:none}.mbubble::before{left:calc(50% - 6px)}}
+button:not(.fruit):not(:disabled):active{transform:scale(.95)}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes glow{to{opacity:.35}}
+@keyframes jump{40%{transform:translateY(-16px) scale(1.06)}}
+@keyframes shake{25%{transform:translateX(-9px) rotate(-6deg)}75%{transform:translateX(9px) rotate(6deg)}}
+@keyframes drop{from{transform:translateY(-90px) scale(.5);opacity:0}}
+@keyframes wiggle{50%{transform:translateY(-8px) rotate(7deg)}}
+@keyframes fall{to{transform:translateY(460px) rotate(600deg);opacity:0}}
+@keyframes pop{50%{transform:scale(1.025)}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.confetti{display:none}}
+@media (max-width:860px){.lab,.main,.cols{grid-template-columns:minmax(0,1fr)}.stage{height:520px}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="hero"><div class="mascot" id="mascot"><button type="button" id="mbtn" aria-label="Conversar com Bolhia"></button><div class="mbubble" id="mbubble" aria-live="polite" hidden></div></div>
+  <div class="herotxt"><h1>Bolhia: como as máquinas aprendem</h1>
+  <p>Seis descobertas: redes neurais, aprendizado com exemplos, máquinas que lidam com palavras, imagens que nascem do ruído, máquinas que enxergam e agentes que cumprem missões.</p></div></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-rede" aria-controls="view-rede">🧠 Rede neural</button>
+    <button role="tab" id="tab-robo" aria-controls="view-robo">🤖 Ensine o robô</button>
+    <button role="tab" id="tab-pln" aria-controls="view-pln">💬 Robô leitor</button>
+    <button role="tab" id="tab-imagem" aria-controls="view-imagem">🎨 Robô artista</button>
+    <button role="tab" id="tab-visao" aria-controls="view-visao">👁️ Robô observador</button>
+    <button role="tab" id="tab-agente" aria-controls="view-agente">🧭 Robô agente</button>
+  </nav>
+</header>
+
+<div id="view-rede" role="tabpanel" aria-labelledby="tab-rede">
+<div class="main">
+  <div class="stage" id="stage" aria-label="Rede neural em 3D">
+    <div class="legend"><span><i style="background:#3fe0c5"></i>ligação que ajuda</span><span><i style="background:#ff6f91"></i>ligação que atrapalha</span><span>grossa = forte</span></div>
+    <div class="hint">Arraste para girar. Toque numa bolinha para saber o que ela faz.</div>
+  </div>
+
+  <div class="panel">
+    <div class="box" id="say" aria-live="polite"><h3 id="sayT">Missão 1: o primeiro palpite</h3><p id="sayP">Aperte <b>Mostrar uma fruta</b>. Como o robô nunca estudou, ele vai chutar.</p></div>
+    <div class="btns">
+      <button class="primary" id="step">Mostrar uma fruta</button>
+      <button id="auto">Treinar rápido</button>
+      <button id="reset">Apagar memória</button>
+    </div>
+    <div class="box">
+      <div class="stats"><span>Frutas estudadas<b id="n">0</b></span><span style="text-align:right">Nota na prova<b id="acc">0%</b></span></div>
+      <canvas id="chart" role="img" aria-label="Gráfico da nota do robô durante o treino"></canvas>
+      <small>A prova usa 90 frutas que o robô não usa para estudar. A linha mostra a nota subindo (0 a 100%).</small>
+    </div>
+    <div class="box">
+      <h3>Palpite do robô</h3>
+      <div id="bars"></div>
+    </div>
+  </div>
+</div>
+
+<div class="two">
+  <div class="box">
+    <h3>Missão 3: invente uma fruta</h3>
+    <small>Mexa nos controles e veja o que o robô responde. Isso é testar, então ele não aprende aqui.</small>
+    <label for="s0">Cor</label><input type="range" id="s0" min="0" max="100" value="10"><div class="ends"><span>vermelha</span><span>amarela</span><span>verde</span></div>
+    <label for="s1">Formato</label><input type="range" id="s1" min="0" max="100" value="10"><div class="ends"><span>redonda</span><span>comprida</span></div>
+    <label for="s2">Tamanho</label><input type="range" id="s2" min="0" max="100" value="25"><div class="ends"><span>pequena</span><span>grande</span></div>
+  </div>
+</div>
+
+<h2>Como uma rede neural aprende</h2>
+<div class="cols">
+  <div class="box"><h3>1. Olhar</h3><p>A <b>camada de entrada</b> recebe pistas em forma de números: cor, formato e tamanho. O robô não enxerga a fruta como você, só esses números.</p></div>
+  <div class="box"><h3>2. Palpitar</h3><p>Os números viajam pelas <b>ligações</b>. Cada ligação tem um <b>peso</b>, como um botão de volume. Os neurônios somam o que chega e passam adiante.</p></div>
+  <div class="box"><h3>3. Corrigir</h3><p>O robô compara o palpite com a resposta certa. Depois volta pelo caminho girando um pouquinho cada botão de volume. Isso se chama <b>retropropagação</b>.</p></div>
+</div>
+<p><b>Para pensar:</b> esta rede tem 10 neurônios. As que reconhecem rostos ou conversam com você têm muito mais, mas também aprendem ajustando pesos a partir de exemplos.</p>
+</div>
+
+<div id="view-robo" role="tabpanel" aria-labelledby="tab-robo" hidden>
+<h2>Aprendizado de máquina: você é o professor</h2>
+<p>Em vez de escrever regras, mostramos exemplos para a máquina. Primeiro <b>ensine</b> 12 frutas. Depois o robô faz uma <b>prova</b> com 6 frutas que nunca viu.</p>
+<ol class="phases"><li id="f0">1. Ensinar</li><li id="f1">2. Testar</li><li id="f2">3. Avaliar</li></ol>
+<div class="lab">
+  <section class="box">
+    <div class="arena" id="arena">
+      <div class="teach">
+        <div class="robot" id="robot" aria-hidden="true"><span class="ant"></span><div class="head"><i></i><i></i><b></b></div></div>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+      </div>
+      <div class="belt"><button class="fruit" id="drag" aria-label="Fruta para arrastar" hidden></button><button class="primary" id="start">Começar a aula</button></div>
+      <div class="baskets" id="baskets"></div>
+    </div>
+    <div class="progress"><span id="turn"></span><div><i id="pbar"></i></div><span id="gacc"></span></div>
+  </section>
+  <section class="box">
+    <h3>Memória do robô</h3>
+    <small>Cada desenho é um exemplo que ele guardou. Frutas parecidas ficam perto. Na prova, as linhas mostram os 3 exemplos mais parecidos.</small>
+    <div class="map" id="map"><svg id="lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+    <div class="ends"><span>vermelha</span><span>cor →</span><span>verde</span></div>
+    <small>De baixo para cima: de redonda a comprida. O tamanho do desenho mostra o tamanho da fruta.</small>
+  </section>
+</div>
+<h2>O que acabou de acontecer?</h2>
+<div class="cols">
+  <div class="box"><h3>Dados</h3><p>Cada fruta virou três números (cor, formato e tamanho) e um nome, escolhido por você. Isso é um <b>exemplo rotulado</b>.</p></div>
+  <div class="box"><h3>Modelo</h3><p>Este robô usa os <b>vizinhos mais próximos</b>: procura os 3 exemplos mais parecidos e deixa eles votarem. Rede neural é outro jeito de aprender.</p></div>
+  <div class="box"><h3>Teste</h3><p>A prova usa frutas novas, para saber se o robô aprendeu mesmo. Exemplos errados na aula podem virar respostas erradas na prova.</p></div>
+</div>
+</div>
+
+<div id="view-pln" role="tabpanel" aria-labelledby="tab-pln" hidden>
+<h2>Processamento de linguagem natural (PLN)</h2>
+<p>PLN é a área que faz computadores trabalharem com a nossa língua. Escreva uma frase e veja o robô tentar descobrir se ela é <b>alegre</b> ou <b>triste</b>.</p>
+<div class="lab">
+  <section class="box">
+    <form id="form">
+      <label for="phrase">Sua frase</label>
+      <input type="text" id="phrase" maxlength="100" autocomplete="off" placeholder="Ex.: eu adorei o passeio">
+      <div class="row"><button class="primary" type="submit">Ler a frase</button><button type="button" id="idea">Me dê uma ideia</button></div>
+    </form>
+    <ol class="phases"><li id="p0">1. Separar palavras</li><li id="p1">2. Filtrar</li><li id="p2">3. Dar notas</li><li id="p3">4. Decidir</li></ol>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <div class="face" id="face" aria-hidden="true">🤔</div>
+    <div class="meter"><i id="needle"></i></div>
+    <div class="ends"><span>triste</span><span>na dúvida</span><span>alegre</span></div>
+    <p id="verdict" aria-live="polite">Estou esperando uma frase.</p>
+    <div id="teachbox" hidden><b>Qual é a resposta certa? Me ensine:</b>
+      <div class="row"><button type="button" id="isHappy">😄 É alegre</button><button type="button" id="isSad">😢 É triste</button></div></div>
+  </section>
+  <section class="box">
+    <h3>Dicionário do robô</h3>
+    <small>Palavras que ele aprendeu. Quanto maior, mais forte a pista.</small>
+    <div class="cloud"><b>Pistas alegres</b><div id="good"></div></div>
+    <div class="cloud"><b>Pistas tristes</b><div id="bad"></div></div>
+    <div class="row"><button type="button" id="forget">Voltar ao começo</button></div>
+  </section>
+</div>
+<h2>Missões do robô leitor</h2>
+<div class="cols">
+  <div class="box"><h3>Palavra nova</h3><p>Escreva uma frase com uma gíria que ele não conhece, como "o jogo foi daora". Ensine a resposta e teste a gíria em outra frase.</p></div>
+  <div class="box"><h3>Engane o robô</h3><p>Tente "não foi legal" ou uma ironia. Ele conta palavras soltas e não entende a frase como você, então pode errar.</p></div>
+  <div class="box"><h3>Para conversar</h3><p>Tradutores, corretores e assistentes de voz usam PLN, com modelos muito maiores. O que aconteceria se só um tipo de pessoa ensinasse o robô?</p></div>
+</div>
+</div>
+
+<div id="view-imagem" role="tabpanel" aria-labelledby="tab-imagem" hidden>
+<h2>Geração de imagens: do chuvisco ao desenho</h2>
+<p>Muitos geradores de imagens começam com <b>ruído</b>, um monte de pontinhos sorteados, e vão limpando aos poucos até aparecer o que foi pedido.</p>
+<div class="lab">
+  <section class="box">
+    <b>Peça um desenho</b>
+    <div class="row" id="picks"></div>
+    <canvas id="art" width="64" height="64" role="img" aria-label="Imagem sendo gerada"></canvas>
+    <p id="artsay" aria-live="polite"></p>
+    <label for="steps">Passos de limpeza: <span id="stepn">0</span> de 40</label>
+    <input type="range" id="steps" min="0" max="40" value="0">
+    <div class="row"><button class="primary" type="button" id="gen">Gerar imagem</button><button type="button" id="seed">Sortear outro ruído</button><button type="button" id="dirty">Ver o treino</button></div>
+  </section>
+  <section class="box">
+    <h3>Jogo: o que está surgindo?</h3>
+    <small>O robô escolhe um desenho em segredo. Quanto antes você acertar, mais pontos ganha.</small>
+    <div class="row"><button class="primary" type="button" id="mystery">Jogar</button></div>
+    <div class="row guesses" id="guesses"></div>
+    <p id="gamesay" aria-live="polite"></p>
+    <div class="stats"><span>Seus pontos<b id="score">0</b></span></div>
+  </section>
+</div>
+<h2>Como funciona de verdade</h2>
+<div class="cols">
+  <div class="box"><h3>1. Treino: sujar</h3><p>O computador pega muitas imagens e vai jogando ruído nelas. A cada passo, treina uma rede neural para adivinhar qual ruído foi colocado.</p></div>
+  <div class="box"><h3>2. Criação: limpar</h3><p>Depois, ele começa só com ruído e, passo a passo, retira o que acha que é sujeira. O seu pedido em palavras guia o caminho. Isso se chama <b>modelo de difusão</b>.</p></div>
+  <div class="box"><h3>3. Cuidado</h3><p>Imagens geradas podem parecer fotos de coisas que nunca aconteceram. Antes de acreditar ou compartilhar, pergunte de onde veio.</p></div>
+</div>
+<p><b>Isto é uma simulação:</b> aqui o robô já conhece o desenho final (um emoji) e só revela aos poucos. Um gerador de verdade não guarda a resposta pronta, ele calcula cada passo com o que aprendeu no treino.</p>
+</div>
+
+<div id="view-visao" role="tabpanel" aria-labelledby="tab-visao" hidden>
+<h2>Visão computacional: como o Bolhia enxerga</h2>
+<p>Quando você olha um desenho, vê formas. Um computador não vê nada disso: ele recebe só <b>números</b>. Cada pontinho da imagem, o <b>pixel</b>, vira um número de brilho: <b>0</b> é bem escuro e <b>9</b> é bem claro.</p>
+<div class="lab">
+  <section class="box">
+    <b>Desenhe para o Bolhia</b>
+    <small>Escolha um tom e pinte os quadradinhos, arrastando o dedo ou o mouse. Com o teclado, use as setas e Enter.</small>
+    <div class="brush" id="brush" role="group" aria-label="Tom do pincel"></div>
+    <div class="pix" id="pix" role="group" aria-label="Grade de 8 por 8 pixels"></div>
+    <div class="row">
+      <button type="button" id="pSmile">😊 Carinha</button><button type="button" id="pHeart">❤️ Coração</button><button type="button" id="pApple">🍎 Maçã</button><button type="button" id="pClear">Limpar</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="shownum"> Mostrar os números em cima do desenho</label>
+  </section>
+  <section class="box">
+    <h3>O que o Bolhia recebe</h3>
+    <small>Esta tabela é a sua imagem para ele. Nenhuma forma, só números.</small>
+    <table class="nums" id="nums" aria-label="Tabela de brilho de cada pixel"></table>
+    <p id="pixsay" aria-live="polite">Passe o dedo ou o mouse por um quadradinho para ver o número dele.</p>
+  </section>
+</div>
+<h2>Como funciona de verdade</h2>
+<div class="cols">
+  <div class="box"><h3>1. Imagem é uma grade</h3><p>Uma foto é uma grade enorme de pixels. A de um celular pode ter milhões de pontinhos, cada um com seu número.</p></div>
+  <div class="box"><h3>2. A cor também é número</h3><p>Aqui usamos só tons de cinza, de 0 a 9. Numa foto colorida, cada pixel tem três números: quanto tem de vermelho, de verde e de azul.</p></div>
+  <div class="box"><h3>3. Depois vêm os padrões</h3><p>Com os números na mão, uma rede neural procura padrões: bordas, curvas, manchas de cor. É assim que a máquina chega a "isso parece uma maçã".</p></div>
+</div>
+<p><b>Isto é uma simulação:</b> usamos uma grade pequena de 8 por 8 para você enxergar cada número. Um sistema de visão de verdade analisa milhões de pixels de uma vez.</p>
+</div>
+
+<div id="view-agente" role="tabpanel" aria-labelledby="tab-agente" hidden>
+<h2>Agentes de IA: robôs com uma missão</h2>
+<p>Um <b>agente de IA</b> recebe um objetivo e decide os passos para chegar lá: observa, planeja, age e confere o resultado, várias vezes.</p>
+<div class="lab">
+  <section class="box">
+    <label for="goal">Escolha a missão</label>
+    <select id="goal"><option value="0">Salada de frutas: maçã, banana e morango</option><option value="1">Vitamina: banana e morango</option><option value="2">Piquenique: melancia e maçã</option></select>
+    <small>Toque nos quadrados para colocar ou tirar pedras 🪨, mesmo com o robô andando.</small>
+    <div class="grid" id="grid"></div>
+    <div class="row"><button class="primary" type="button" id="go">Dar a missão</button><button type="button" id="newmap">Novo mapa</button></div>
+    <div class="row" id="ask" hidden><button type="button" id="yes">✅ Pode entregar</button><button type="button" id="no">✋ Ainda não</button></div>
+  </section>
+  <section class="box">
+    <ol class="phases"><li id="a0">👀 Observar</li><li id="a1">💭 Planejar</li><li id="a2">🦾 Agir</li><li id="a3">🔎 Conferir</li></ol>
+    <p><b>Mochila:</b> <span id="bag">vazia</span></p>
+    <h3>Diário do agente</h3>
+    <ul class="log" id="log" aria-live="polite"></ul>
+  </section>
+</div>
+<h2>Para entender e conversar</h2>
+<div class="cols">
+  <div class="box"><h3>Responder ou fazer?</h3><p>Um assistente de conversa responde perguntas. Um agente também usa <b>ferramentas</b>, como pesquisar, abrir arquivos ou enviar mensagens, para completar uma tarefa.</p></div>
+  <div class="box"><h3>Pessoas no controle</h3><p>Antes de ações importantes, um bom agente pede permissão. Que tarefas você nunca deixaria um robô fazer sozinho?</p></div>
+  <div class="box"><h3>Desafio das pedras</h3><p>Feche o caminho até uma fruta e veja o agente pedir ajuda. Depois abra o caminho e dê a missão de novo.</p></div>
+</div>
+<p><b>Isto é uma simulação:</b> este robô segue regras programadas para achar o caminho mais curto. Muitos agentes atuais usam grandes modelos de linguagem para decidir o próximo passo, e também podem errar.</p>
+</div>
+
+<section class="box prize" id="prize">
+  <h2>🏅 Seu cartão de inventor</h2>
+  <p id="left" aria-live="polite"></p>
+  <ul class="stamps" id="stamps"></ul>
+  <div id="cardbox" hidden>
+    <label for="kid">Escreva seu nome ou apelido</label>
+    <input type="text" id="kid" maxlength="28" autocomplete="off" placeholder="Seu nome">
+    <label for="teacher">Nome do professor ou da professora</label>
+    <input type="text" id="teacher" maxlength="32" autocomplete="off" placeholder="Nome do(a) professor(a)">
+    <canvas id="cert" width="1684" height="1282" role="img" aria-label="Cartão com o nome do aluno e o que ele aprendeu"></canvas>
+    <p id="savemsg" aria-live="polite"></p>
+    <div id="backup" hidden><p><b>Plano B:</b> no celular, segure o dedo sobre a imagem abaixo e escolha salvar. No computador, clique nela com o botão direito e escolha "Salvar imagem como".</p><img id="certimg" alt="Seu cartão de inventor"></div>
+  </div>
+  <div class="row"><button type="button" id="newkid">Começar outro aluno</button></div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const FRUITS=[{n:'Maçã',e:'🍎',f:[.08,.12,.25]},{n:'Banana',e:'🍌',f:[.5,.9,.35]},{n:'Melancia',e:'🍉',f:[.92,.25,.9]}];
+const IN=['Cor','Formato','Tamanho'];
+const rnd=a=>(Math.random()*2-1)*a, clamp=v=>Math.max(0,Math.min(1,v));
+const sample=(k=Math.random()*3|0)=>({k,x:FRUITS[k].f.map(v=>clamp(v+rnd(.13)))});
+const test=Array.from({length:90},(_,i)=>sample(i%3));
+
+/* ---------- rede neural de verdade: 3 → 4 → 3 ---------- */
+let W1,b1,W2,b2,count,history;
+function init(){
+  const m=(r,c)=>Array.from({length:r},()=>Array.from({length:c},()=>rnd(.6)));
+  W1=m(4,3);W2=m(3,4);b1=[0,0,0,0];b2=[0,0,0];count=0;history=[accuracy()];
+}
+function forward(x){
+  const c=x.map(v=>v*2-1);
+  const h=W1.map((w,i)=>Math.tanh(w.reduce((s,wj,j)=>s+wj*c[j],b1[i])));
+  const z=W2.map((w,i)=>w.reduce((s,wj,j)=>s+wj*h[j],b2[i]));
+  const mx=Math.max(...z),ex=z.map(v=>Math.exp(v-mx)),t=ex.reduce((a,b)=>a+b);
+  return{c,h,o:ex.map(v=>v/t)};
+}
+function learn(s,lr){
+  const{c,h,o}=forward(s.x);
+  const d2=o.map((p,i)=>p-(i===s.k?1:0));
+  const d1=h.map((v,j)=>(1-v*v)*d2.reduce((a,d,i)=>a+d*W2[i][j],0));
+  d2.forEach((d,i)=>{h.forEach((v,j)=>W2[i][j]-=lr*d*v);b2[i]-=lr*d});
+  d1.forEach((d,i)=>{c.forEach((v,j)=>W1[i][j]-=lr*d*v);b1[i]-=lr*d});
+  count++;
+}
+const best=o=>o.indexOf(Math.max(...o));
+function accuracy(){return Math.round(100*test.filter(s=>best(forward(s.x).o)===s.k).length/test.length)}
+
+/* ---------- interface ---------- */
+$('bars').innerHTML=FRUITS.map((f,i)=>`<div class="bar"><span>${f.e} ${f.n}</span><div><i id="b${i}"></i></div><span id="p${i}"></span></div>`).join('');
+let current={x:[.1,.1,.25],k:0};
+function say(t,p){const box=$('say');if($('sayT').textContent!==t){box.classList.remove('pop');void box.offsetWidth;box.classList.add('pop')}$('sayT').textContent=t;$('sayP').innerHTML=p}
+function drawChart(){
+  const c=$('chart'),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+  c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);
+  const css=getComputedStyle(document.documentElement);
+  g.strokeStyle=css.getPropertyValue('--line');g.lineWidth=1;
+  [4,h/2,h-4].forEach(y=>{g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()});
+  const pts=history.map((v,i)=>[history.length<2?4:4+i/(history.length-1)*(w-8),h-4-v/100*(h-8)]);
+  g.strokeStyle=g.fillStyle=css.getPropertyValue('--accent');g.lineWidth=3;g.lineJoin='round';
+  g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke();
+  const l=pts[pts.length-1];g.beginPath();g.arc(l[0],l[1],4,0,7);g.fill();
+}
+function refresh(){
+  const a=forward(current.x);
+  a.o.forEach((p,i)=>{$('b'+i).style.width=p*100+'%';$('p'+i).textContent=Math.round(p*100)+'%'});
+  $('n').textContent=count;$('acc').textContent=accuracy()+'%';
+  drawChart();paint(a);
+}
+
+/* ---------- cena 3D ---------- */
+let dropFruit=()=>{},party=()=>{},wobble=()=>{},paint=()=>{},pulse=()=>Promise.resolve(),showFruit=()=>{};
+const stage=$('stage');
+try{
+  if(!window.THREE)throw 0;
+  const T=THREE,R=new T.WebGLRenderer({antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));stage.prepend(R.domElement);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100),net=new T.Group();scene.add(net);
+  scene.add(new T.AmbientLight(0xffffff,.65));const sun=new T.DirectionalLight(0xffffff,.7);sun.position.set(3,5,8);scene.add(sun);
+
+  const tag=(cls)=>{const d=document.createElement('div');d.className='tag '+(cls||'');stage.appendChild(d);return d};
+  const sizes=[3,4,3],ball=new T.SphereGeometry(.36,28,20),nodes=[];
+  sizes.forEach((n,l)=>{nodes[l]=[];for(let i=0;i<n;i++){
+    const m=new T.Mesh(ball,new T.MeshStandardMaterial({color:0x6f7bd0,roughness:.35}));
+    m.userData={l,i};net.add(m);nodes[l].push(m);}});
+  const cyl=new T.CylinderGeometry(1,1,1,8,1,true),links=[];
+  [0,1].forEach(l=>nodes[l].forEach((a,j)=>nodes[l+1].forEach((b,i)=>{
+    const m=new T.Mesh(cyl,new T.MeshBasicMaterial({transparent:true}));net.add(m);
+    const dot=new T.Mesh(new T.SphereGeometry(.09,10,8),new T.MeshBasicMaterial({color:0xffffff}));dot.visible=false;net.add(dot);
+    links.push({l,i,j,a,b,m,dot});})));
+
+  const nodeTags=[IN.map(()=>tag()),null,FRUITS.map(()=>tag())];
+  const layerTags=['Entrada','Escondida','Saída'].map(t=>{const d=tag('layer');d.textContent=t;return d});
+  const fruit=new T.Mesh(new T.SphereGeometry(1,40,30),new T.MeshStandardMaterial({roughness:.45}));net.add(fruit);
+  const base=fruit.geometry.attributes.position.array.slice();
+  const stem=new T.Mesh(new T.CylinderGeometry(.05,.07,.35,8),new T.MeshStandardMaterial({color:0x8a5a2b}));net.add(stem);
+  const fruitTag=tag();fruitTag.textContent='fruta observada';
+
+  let vertical=false;const fruitHome=new T.Vector3(),layerPos=[];
+  function layout(){
+    const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h);cam.aspect=w/h;
+    vertical=w/h<.95;
+    nodes.forEach((ns,l)=>ns.forEach((m,i)=>{
+      const along=[2.6,0,-2.6][l],across=((ns.length-1)/2-i)*(vertical?1.8:1.75),z=l===1?(i%2?.7:-.7):0;
+      if(vertical)m.position.set(-across,along-.9,z);else m.position.set(-along+1,across,z);
+    }));
+    if(vertical){fruitHome.set(0,3.5,0);[[0,2.45],[0,-.1],[0,-2.7]].forEach((p,l)=>layerPos[l]=new T.Vector3(p[0],p[1],0))}
+    else{fruitHome.set(-4.2,0,0);[-1.6,1,3.6].forEach((x,l)=>layerPos[l]=new T.Vector3(x,3.1,0))}
+    const halfW=vertical?3.4:5.8,halfH=vertical?5.1:3.8,tan=Math.tan(20*Math.PI/180);
+    cam.position.set(0,vertical?-.2:0,Math.max(halfH/tan,halfW/(tan*cam.aspect))+.6);cam.updateProjectionMatrix();
+    fruit.position.copy(fruitHome);
+    const up=new T.Vector3(0,1,0),d=new T.Vector3();
+    links.forEach(k=>{d.subVectors(k.b.position,k.a.position);k.len=d.length();k.m.position.copy(k.a.position).addScaledVector(d,.5);k.m.quaternion.setFromUnitVectors(up,d.normalize())});
+  }
+
+  const red=new T.Color('#e8343f'),yel=new T.Color('#ffd93b'),grn=new T.Color('#2f9e44');
+  showFruit=x=>{
+    const[c,f,s]=x,p=fruit.geometry.attributes.position,size=.45+s*.45;
+    for(let i=0;i<p.count;i++){
+      const X=base[i*3],Y=base[i*3+1],Z=base[i*3+2],thin=1-.55*f;
+      p.setXYZ(i,(X*(1+.7*f))*size,(Y*thin+f*.6*(X*X-.4))*size,Z*thin*size);
+    }
+    p.needsUpdate=true;fruit.geometry.computeVertexNormals();
+    fruit.material.color.copy(c<.5?red.clone().lerp(yel,c*2):yel.clone().lerp(grn,(c-.5)*2));
+    stem.position.copy(fruitHome);stem.position.y+=size*(1-.75*f)+.08;
+  };
+
+  const dim=new T.Color('#4a549c'),lit=new T.Color('#ffcc33'),pos=new T.Color('#3fe0c5'),neg=new T.Color('#ff6f91');
+  paint=a=>{
+    winner=best(a.o);
+    const vals=[current.x,a.h.map(Math.abs),a.o];
+    nodes.forEach((ns,l)=>ns.forEach((m,i)=>{const v=clamp(vals[l][i]);m.material.color.copy(dim).lerp(lit,v);m.material.emissive.copy(lit).multiplyScalar(v*.35);m.userData.size=.85+v*.35}));
+    links.forEach(k=>{const w=(k.l?W2:W1)[k.i][k.j],s=Math.min(Math.abs(w)/2.5,1),r=.012+s*.07;
+      k.m.scale.set(r,k.len,r);k.m.material.color.copy(w>0?pos:neg);k.m.material.opacity=.3+s*.65});
+    nodeTags[0].forEach((d,i)=>d.textContent=`${IN[i]}${vertical?"\n":" "}${current.x[i].toFixed(2)}`);
+    nodeTags[2].forEach((d,i)=>d.textContent=`${FRUITS[i].e} ${Math.round(a.o[i]*100)}%`);
+    showFruit(current.x);
+  };
+
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // estrelas de fundo
+  const sp=new Float32Array(600);for(let i=0;i<600;i+=3){sp[i]=rnd(14);sp[i+1]=rnd(10);sp[i+2]=-3-Math.random()*8}
+  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.BufferAttribute(sp,3));
+  const stars=new T.Points(sg,new T.PointsMaterial({color:0xaab6ff,size:.07,transparent:true,opacity:.8}));scene.add(stars);
+  // faíscas que passeiam pelas ligações
+  const sparks=links.map((k,n)=>{const d=new T.Mesh(new T.SphereGeometry(.045,8,6),new T.MeshBasicMaterial({color:0xbfd0ff,transparent:true,opacity:.8}));net.add(d);return{d,k,off:(n*.37)%1,v:.25+(n%5)*.05}});
+  // anel girando no neurônio vencedor
+  const ring=new T.Mesh(new T.TorusGeometry(.62,.045,8,40),new T.MeshBasicMaterial({color:0xffcc33}));net.add(ring);
+  let winner=0,born=performance.now(),fruitAt=born,shakeAt=-1e4,bits=[];
+  const bitGeo=new T.BoxGeometry(.14,.14,.04),colors=[0xffcc33,0x3fe0c5,0xff6f91,0xffffff];
+  party=()=>{if(reduce)return;const from=nodes[2][winner].position;
+    for(let i=0;i<60;i++){const m=new T.Mesh(bitGeo,new T.MeshBasicMaterial({color:colors[i%4]}));m.position.copy(from);net.add(m);
+      bits.push({m,v:new T.Vector3(rnd(.09),Math.random()*.14,rnd(.07)),life:80})}};
+  wobble=()=>{shakeAt=performance.now()};
+  dropFruit=()=>{fruitAt=performance.now()};
+  let anim=null;
+  pulse=back=>new Promise(done=>{
+    if(reduce)return done();
+    anim={back,t0:performance.now(),done};
+    links.forEach(k=>k.dot.material.color.set(back?'#ff9f1c':'#ffffff'));
+  });
+
+  let rotY=0,rotX=0,drag=null,moved=0;
+  stage.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0});
+  addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+  stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);
+    rotY=Math.max(-.9,Math.min(.9,rotY+dx*.006));rotX=Math.max(-.5,Math.min(.5,rotX+dy*.004));drag=[e.clientX,e.clientY]});
+  const ray=new T.Raycaster();
+  stage.addEventListener('click',e=>{
+    if(moved>8)return;const r=R.domElement.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+    const hit=ray.intersectObjects(nodes.flat())[0];if(!hit)return;
+    const{l,i}=hit.object.userData,a=forward(current.x);
+    if(l===0)say(`Neurônio de entrada: ${IN[i]}`,`Ele só recebe uma pista. Agora vale <b>${current.x[i].toFixed(2)}</b>, numa escala de 0 a 1.`);
+    else if(l===1)say(`Neurônio escondido ${i+1}`,`Ele mistura as três pistas usando os pesos. Sua ativação agora é <b>${a.h[i].toFixed(2)}</b> (de -1 a 1). Ninguém diz o que ele deve procurar: ele descobre treinando.`);
+    else say(`Neurônio de saída: ${FRUITS[i].n}`,`Mostra quanta certeza o robô tem de que a fruta é ${FRUITS[i].n.toLowerCase()}: <b>${Math.round(a.o[i]*100)}%</b>.`);
+  });
+
+  const v=new T.Vector3();
+  function place(el,p,dx=0,dy=0){v.copy(p).applyMatrix4(net.matrixWorld).project(cam);
+    const w=stage.clientWidth,x=(v.x+1)/2*w+dx,half=el.offsetWidth/2+4;
+    el.style.left=Math.max(half,Math.min(w-half,x))+'px';el.style.top=(1-v.y)/2*stage.clientHeight+dy+'px'}
+  function frame(now){
+    if(!stage.clientWidth)return requestAnimationFrame(frame);
+    net.rotation.y+=(rotY-net.rotation.y)*.12;net.rotation.x+=(rotX-net.rotation.x)*.12;
+    if(!reduce)fruit.rotation.y=Math.sin(now/900)*.5;
+    if(anim){
+      const t=(now-anim.t0)/1800;
+      links.forEach(k=>{const local=t*2-(anim.back?1-k.l:k.l);k.dot.visible=local>0&&local<1;
+        if(k.dot.visible)k.dot.position.lerpVectors(k.a.position,k.b.position,anim.back?1-local:local)});
+      if(t>=1){links.forEach(k=>k.dot.visible=false);const d=anim.done;anim=null;d()}
+    }
+    const age=(now-born)/1000,calm=reduce;
+    nodes.flat().forEach((m,n)=>{const g=calm?1:clamp(age*2.5-n*.18),pop=g<1?g*(1+Math.sin(g*Math.PI)*.4):1;
+      m.scale.setScalar((m.userData.size||1)*pop*(calm?1:1+Math.sin(now/420+n)*.045))});
+    sparks.forEach(p=>{p.d.visible=!calm&&!anim&&age>1.5;const t=(now/1000*p.v+p.off)%1;p.d.position.lerpVectors(p.k.a.position,p.k.b.position,t)});
+    ring.position.copy(nodes[2][winner].position);ring.scale.setScalar(calm?1:1+Math.sin(now/250)*.08);
+    if(!calm){ring.rotation.x=Math.sin(now/700)*.9;ring.rotation.y=now/600;stars.rotation.z=now/40000;stars.material.opacity=.6+Math.sin(now/900)*.25}
+    const drop=calm?1:clamp((now-fruitAt)/500),sh=(now-shakeAt)/600;
+    fruit.scale.setScalar(.3+.7*drop+Math.sin(drop*Math.PI)*.25);
+    fruit.position.y=fruitHome.y+(calm?0:Math.sin(now/600)*.1);
+    fruit.position.x=fruitHome.x+(sh<1?Math.sin(sh*30)*.25*(1-sh):0);
+    stem.visible=drop===1;
+    bits=bits.filter(b=>{b.v.y-=.004;b.m.position.add(b.v);b.m.rotation.x+=.2;b.m.rotation.y+=.15;
+      if(--b.life>0)return true;net.remove(b.m);b.m.material.dispose();return false});
+    net.updateMatrixWorld();
+    nodeTags[0].forEach((d,i)=>place(d,nodes[0][i].position,0,vertical?-36:30));
+    nodeTags[2].forEach((d,i)=>place(d,nodes[2][i].position,0,32));
+    layerTags.forEach((d,l)=>place(d,layerPos[l]));
+    if(vertical)layerTags.forEach(d=>d.style.left='50px');
+    fruitTag.hidden=vertical;place(fruitTag,fruitHome,0,80);
+    R.render(scene,cam);requestAnimationFrame(frame);
+  }
+  new ResizeObserver(()=>{if(!stage.clientWidth)return;layout();paint(forward(current.x))}).observe(stage);
+  layout();requestAnimationFrame(frame);
+}catch(err){
+  stage.innerHTML='<p style="padding:24px">Não foi possível abrir o desenho 3D neste aparelho. Os botões e o treino continuam funcionando.</p>';
+}
+
+/* ---------- ações ---------- */
+let busy=false,timer=null,run=0;
+const replay=el=>{el.classList.remove('pop','happy','sad','got');void el.offsetWidth};
+const newFruit3d=()=>{if(window.THREE)dropFruit()};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function stopAuto(){clearInterval(timer);timer=null;$('auto').textContent='Treinar rápido'}
+function lock(v){busy=v;$('step').disabled=$('auto').disabled=v;[0,1,2].forEach(i=>$('s'+i).disabled=v)}
+
+$('step').onclick=async()=>{
+  if(busy)return;stopAuto();lock(true);const id=++run;
+  current=sample();const f=FRUITS[current.k];refresh();newFruit3d();
+  say('1. Olhando as pistas',`O robô recebeu cor <b>${current.x[0].toFixed(2)}</b>, formato <b>${current.x[1].toFixed(2)}</b> e tamanho <b>${current.x[2].toFixed(2)}</b>. Siga as bolinhas brancas.`);
+  await pulse(false);if(id!==run)return;
+  const o=forward(current.x).o,g=best(o),ok=g===current.k;
+  say(ok?'2. Acertou!':'2. Ops, errou!',`Palpite: <b>${FRUITS[g].e} ${FRUITS[g].n}</b>. Resposta certa: <b>${f.e} ${f.n}</b>.`);
+  ok?party():wobble();
+  await wait(1600);if(id!==run)return;
+  say('3. Corrigindo os pesos','As bolinhas laranja voltam avisando cada ligação o quanto ela precisa mudar.');
+  await pulse(true);if(id!==run)return;
+  const before=o[current.k];learn(current,.25);history.push(accuracy());refresh();
+  const after=forward(current.x).o[current.k];
+  say('4. Aprendeu um pouquinho',`A certeza em <b>${f.n}</b> para esta fruta foi de <b>${Math.round(before*100)}%</b> para <b>${Math.round(after*100)}%</b>. ${count<4?'Mostre mais algumas frutas.':'Missão 2: use <b>Treinar rápido</b> para ele estudar muitas de uma vez.'}`);
+  lock(false);mark('rede');
+};
+$('auto').onclick=()=>{
+  if(timer){stopAuto();say('Treino pausado',`O robô estudou <b>${count}</b> frutas e tirou <b>${accuracy()}%</b> na prova.`);return}
+  let left=60;$('auto').textContent='Pausar treino';
+  say('Estudando...','Veja as ligações mudarem de cor e de grossura enquanto a nota muda.');
+  timer=setInterval(()=>{
+    for(let i=0;i<3;i++){current=sample();learn(current,.08)}
+    history.push(accuracy());refresh();
+    if(--left<=0){stopAuto();mark('rede');if(accuracy()>=90)party();say('Treino concluído',`Nota na prova: <b>${accuracy()}%</b>. ${accuracy()>=90?'Agora vá para a Missão 3, logo abaixo, e invente uma fruta.':'Ainda dá para melhorar. Treine mais uma rodada.'}`)}
+  },110);
+};
+$('reset').onclick=()=>{run++;stopAuto();lock(false);init();refresh();say('Memória apagada','Os pesos voltaram a ser sorteados. O robô esqueceu tudo.')};
+[0,1,2].forEach(i=>$('s'+i).oninput=()=>{stopAuto();current={x:[0,1,2].map(j=>$('s'+j).value/100)};refresh();
+  const o=forward(current.x).o,g=best(o);
+  say('Testando sua fruta',`O robô acha que é <b>${FRUITS[g].e} ${FRUITS[g].n}</b> (${Math.round(o[g]*100)}%). Ele sempre escolhe uma das três, mesmo que sua fruta seja muito estranha.`)});
+
+/* ---------- Aprendizado de máquina (independente da rede neural) ---------- */
+const TOTAL=12,EXAM=6;
+let queue=[],memory=[],card=null,phase='idle',hits=0,asked=0,locked=true,gid=0;
+$('baskets').innerHTML=FRUITS.map((f,i)=>`<button class="basket">${f.e}<br>${f.n}</button>`).join('');
+const baskets=[...document.querySelectorAll('.basket')],drag=$('drag'),robot=$('robot'),map=$('map');
+const tell=t=>{$('bubble').textContent=t};
+function mood(m){robot.classList.remove('happy','sad');void robot.offsetWidth;if(m)robot.classList.add(m)}
+const at=x=>[8+x[0]*84,92-x[1]*84];
+function dot(x,text){const d=document.createElement('span'),[l,t]=at(x);d.textContent=text;
+  d.style.cssText=`left:${l}%;top:${t}%;font-size:${14+x[2]*16}px`;map.appendChild(d);return d}
+const clearMarks=()=>{$('lines').innerHTML='';map.querySelectorAll('.new').forEach(d=>d.remove());map.querySelectorAll('.near').forEach(d=>d.classList.remove('near'))};
+function status(){
+  const n=phase==='test'||phase==='end'?asked:memory.length,max=phase==='test'||phase==='end'?EXAM:TOTAL;
+  $('turn').textContent=phase==='test'||phase==='end'?`Prova: ${n} de ${max}`:`Aula: ${n} de ${max}`;
+  $('pbar').style.width=n/max*100+'%';$('gacc').textContent=phase==='test'||phase==='end'?`Acertos: ${hits}`:'';
+  const on={teach:0,ready:1,test:1,end:2}[phase];[0,1,2].forEach(i=>$('f'+i).classList.toggle('on',i===on));
+}
+function button(t){$('start').textContent=t;$('start').hidden=!t}
+function show(){
+  card=queue.pop();clearMarks();
+  drag.className='fruit';drag.style.transform='';drag.style.opacity=1;drag.hidden=false;
+  drag.innerHTML=`<span style="font-size:${Math.round(56+card.x[2]*60)}px">${FRUITS[card.k].e}</span>`;
+}
+const deck=n=>Array.from({length:n},(_,i)=>sample(i%3)).sort(()=>Math.random()-.5);
+function fly(k){
+  const b=baskets[k],from=drag.getBoundingClientRect(),to=b.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(drag).transform);
+  drag.classList.add('fly');
+  drag.style.transform=`translate(${m.m41+to.left+to.width/2-from.left-from.width/2}px,${m.m42+to.top+to.height/2-from.top-from.height/2}px) scale(.35)`;
+  drag.style.opacity=0;b.classList.remove('got');void b.offsetWidth;b.classList.add('got');
+}
+function startLesson(){
+  gid++;memory=[];hits=asked=0;queue=deck(TOTAL);phase='teach';locked=false;
+  map.querySelectorAll('span').forEach(d=>d.remove());mood();button('');show();status();
+  tell('Não conheço nenhuma fruta. Em qual cesta vai essa?');
+}
+async function choose(k){
+  if(locked||phase!=='teach')return;locked=true;const id=gid;
+  fly(k);memory.push({x:card.x,k,el:dot(card.x,FRUITS[k].e)});mood('happy');status();
+  tell(`Anotei: isso é ${FRUITS[k].n.toLowerCase()}.`);
+  await wait(800);if(id!==gid)return;
+  if(queue.length){locked=false;show();tell('E essa, qual é?');return}
+  phase='ready';drag.hidden=true;button('Fazer a prova');status();tell('Guardei 12 exemplos. Quero fazer a prova!');
+}
+async function exam(){
+  const id=++gid;phase='test';locked=true;queue=deck(EXAM);button('');status();
+  while(queue.length){
+    show();mood();tell('Fruta nova! Vou procurar as 3 mais parecidas...');
+    dot(card.x,'❓').className='new';
+    const near=memory.map(m=>({m,d:Math.hypot(...m.x.map((v,i)=>v-card.x[i]))})).sort((a,b)=>a.d-b.d).slice(0,3);
+    const[x,y]=at(card.x);
+    $('lines').innerHTML=near.map(n=>{const[a,b]=at(n.m.x);return`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}"/>`}).join('');
+    near.forEach(n=>n.m.el.classList.add('near'));
+    await wait(1700);if(id!==gid)return;
+    const votes=[0,0,0];near.forEach(n=>votes[n.m.k]++);
+    const top=Math.max(...votes),guess=near.find(n=>votes[n.m.k]===top).m.k;  // empate: vence o mais parecido
+    fly(guess);asked++;const ok=guess===card.k;if(ok)hits++;mood(ok?'happy':'sad');status();
+    tell(`Votos: ${near.map(n=>FRUITS[n.m.k].e).join(' ')}. Acho que é ${FRUITS[guess].n.toLowerCase()}. ${ok?'Acertei! ✅':'Errei, era '+FRUITS[card.k].n.toLowerCase()+'. ❌'}`);
+    await wait(2200);if(id!==gid)return;
+  }
+  phase='end';mark('robo');drag.hidden=true;clearMarks();status();button('Dar uma nova aula');
+  const good=hits>=5,wrong=memory.filter(m=>{const d=FRUITS.map(f=>Math.hypot(...f.f.map((v,i)=>v-m.x[i])));return d.indexOf(Math.min(...d))!==m.k}).length;
+  tell(`Acertei ${hits} de ${EXAM}. ${wrong?`Na aula, ${wrong} exemplo(s) ficaram na cesta errada.`:good?'Que professor incrível!':'Mais uma aula pode ajudar.'}`);
+  mood(good?'happy':'sad');
+  if(good)for(let i=0;i<60;i++){const c=document.createElement('i');c.className='confetti';
+    c.style.cssText=`left:${Math.random()*100}%;background:${['#ffcc33','#3fe0c5','#ff6f91','#fff'][i%4]};animation-delay:${Math.random()*.6}s`;
+    $('arena').appendChild(c);setTimeout(()=>c.remove(),2600)}
+}
+$('start').onclick=()=>phase==='ready'?exam():startLesson();
+baskets.forEach((b,i)=>b.onclick=()=>choose(i));
+let held=null;
+const under=e=>baskets.findIndex(b=>{const r=b.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});
+const unmark=()=>baskets.forEach(b=>b.classList.remove('over'));
+drag.onpointerdown=e=>{if(locked)return;held=[e.clientX,e.clientY];drag.setPointerCapture(e.pointerId)};
+drag.onpointermove=e=>{if(!held)return;drag.style.transform=`translate(${e.clientX-held[0]}px,${e.clientY-held[1]}px)`;const u=under(e);baskets.forEach((b,i)=>b.classList.toggle('over',i===u))};
+drag.onpointerup=e=>{if(!held)return;held=null;unmark();const u=under(e);u<0?drag.style.transform='':choose(u)};
+drag.onpointercancel=()=>{held=null;drag.style.transform='';unmark()};
+status();tell('Oi! Me dá uma aula?');
+
+/* ---------- PLN: sentimento por contagem de palavras (Naive Bayes) ---------- */
+const SEED=[[1,'adorei o passeio'],[1,'o filme foi muito legal'],[1,'estou feliz hoje'],[1,'que dia maravilhoso'],[1,'amei o presente'],[1,'a festa foi divertida'],[1,'gostei da comida gostosa'],[1,'meu time ganhou que alegria'],[1,'o jogo é ótimo e incrível'],[1,'a aula foi boa'],
+ [0,'odiei o passeio'],[0,'o filme foi muito chato'],[0,'estou triste hoje'],[0,'que dia horrível'],[0,'perdi o presente'],[0,'a festa foi ruim'],[0,'a comida estava péssima'],[0,'meu time perdeu que tristeza'],[0,'o jogo é difícil e irritante'],[0,'não gostei da aula']];
+const STOP=new Set('a o as os um uma de da do das dos e é em no na que foi eu meu minha estou estava hoje muito com para por se me'.split(' '));
+const IDEAS=['eu adorei a escola hoje','o sorvete estava gostoso','que jogo chato e ruim','não foi legal','o jogo foi daora','perdi meu brinquedo e fiquei triste'];
+const clean=w=>w.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+const SKIP=new Set([...STOP].filter(w=>w!=='é').map(clean).concat('é'));
+const words=t=>t.split(/\s+/).map(raw=>{const show=raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');const key=clean(show);return{show,key,skip:SKIP.has(show.toLowerCase()==='é'?'é':key)}}).filter(w=>w.key);
+let dict,last=null,reading=0,idea=0;
+function study(text,label){words(text).filter(w=>!w.skip).forEach(w=>{const d=dict.get(w.key)||{show:w.show.toLowerCase(),n:[0,0]};d.n[label]++;dict.set(w.key,d)})}
+function weight(key){const d=dict.get(key);return d?Math.log((d.n[1]+.5)/(d.n[0]+.5)):0}
+const judge=list=>1/(1+Math.exp(-list.filter(w=>!w.skip).reduce((a,w)=>a+weight(w.key),0)));
+function cloud(){
+  const all=[...dict.keys()].map(k=>({show:dict.get(k).show,w:weight(k)}));
+  [['good',1],['bad',-1]].forEach(([id,sign])=>{
+    $(id).replaceChildren(...all.filter(a=>a.w*sign>.1).sort((a,b)=>(b.w-a.w)*sign).slice(0,24).map(a=>{const e=document.createElement('span');e.textContent=a.show;e.style.fontSize=Math.min(13+Math.abs(a.w)*6,28)+'px';return e}));
+  });
+}
+const step=n=>[0,1,2,3].forEach(i=>$('p'+i).classList.toggle('on',i===n));
+function clearRead(msg){reading++;last=null;$('chips').replaceChildren();$('face').textContent='🤔';$('needle').style.left='50%';$('teachbox').hidden=true;$('verdict').textContent=msg;step(-1)}
+async function read(text){
+  const list=words(text);
+  if(!list.length){clearRead('Escreva pelo menos uma palavra.');return}
+  clearRead('Lendo...');const id=reading;
+  const chips=list.map((w,i)=>{const c=document.createElement('span');c.className='chip';c.style.animationDelay=i*.1+'s';c.textContent=w.show;$('chips').appendChild(c);return c});
+  step(0);await wait(700+list.length*100);if(id!==reading)return;
+  step(1);list.forEach((w,i)=>{if(w.skip)chips[i].classList.add('skip')});await wait(900);if(id!==reading)return;
+  step(2);
+  for(let i=0;i<list.length;i++){const w=list[i];if(w.skip)continue;
+    const v=weight(w.key),note=document.createElement('small');
+    note.textContent=!dict.has(w.key)?'não conheço':v>.1?'alegre':v<-.1?'triste':'neutra';
+    chips[i].appendChild(note);if(v>.1)chips[i].classList.add('up');if(v<-.1)chips[i].classList.add('down');
+    await wait(350);if(id!==reading)return;
+  }
+  step(3);const p=judge(list);
+  $('needle').style.left=p*100+'%';
+  $('face').textContent=p>.6?'😄':p<.4?'😢':'🤔';$('face').classList.remove('pop');void $('face').offsetWidth;$('face').classList.add('pop');
+  $('verdict').textContent=p>.6?'Acho que essa frase é alegre.':p<.4?'Acho que essa frase é triste.':'Estou na dúvida. Me ensina?';
+  last=text;$('teachbox').hidden=false;
+}
+function teachPhrase(label){
+  if(!last)return;
+  if(!words(last).some(w=>!w.skip)){$('verdict').textContent='Essa frase só tem palavras que eu filtro. Tente outra.';return}
+  study(last,label);mark('pln');cloud();$('teachbox').hidden=true;
+  const p=judge(words(last));$('needle').style.left=p*100+'%';$('face').textContent=label?'😄':'😢';
+  $('verdict').textContent=`Anotado como ${label?'alegre':'triste'}! Teste essas palavras em outra frase.`;
+}
+function resetWords(){dict=new Map();SEED.forEach(([l,t])=>study(t,l));cloud();clearRead('Estou esperando uma frase.')}
+$('form').onsubmit=e=>{e.preventDefault();read($('phrase').value)};
+$('idea').onclick=()=>{$('phrase').value=IDEAS[idea++%IDEAS.length];read($('phrase').value)};
+$('phrase').oninput=()=>clearRead('Aperte "Ler a frase".');
+$('isHappy').onclick=()=>teachPhrase(1);$('isSad').onclick=()=>teachPhrase(0);
+$('forget').onclick=()=>{$('phrase').value='';resetWords()};
+resetWords();
+
+/* ---------- geração de imagens: simulação didática de difusão ---------- */
+const ART=[['🍎','maçã'],['🍌','banana'],['🍉','melancia'],['🍓','morango'],['🐶','cachorro'],['🐱','gato'],['🐸','sapo'],['🐼','panda']];
+const S=64,STEPS=40,art=$('art').getContext('2d');
+let img,soft,noise,pick=0,at_=0,anim_=null,secret=null,score=0;
+function canvas(n){const c=document.createElement('canvas');c.width=c.height=n;return c}
+function prepare(){
+  const c=canvas(S),g=c.getContext('2d');g.fillStyle='#dcecff';g.fillRect(0,0,S,S);
+  g.translate(S/2+rnd(4),S/2+rnd(3));g.rotate(rnd(.2));if(Math.random()<.5)g.scale(-1,1);
+  g.font=`${46+rnd(4)|0}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(ART[pick][0],0,3);
+  img=g.getImageData(0,0,S,S).data;
+  const small=canvas(8),sg=small.getContext('2d');sg.drawImage(c,0,0,8,8);
+  const big=canvas(S),bg=big.getContext('2d');bg.drawImage(small,0,0,S,S);soft=bg.getImageData(0,0,S,S).data;
+  noise=Float32Array.from({length:S*S*4},()=>Math.random()*255);
+}
+function paintArt(n){
+  at_=n;const t=n/STEPS,clear=Math.pow(t,1.7),detail=t*t,out=art.createImageData(S,S);
+  for(let i=0;i<out.data.length;i+=4){
+    for(let c=0;c<3;c++){const base=soft[i+c]+(img[i+c]-soft[i+c])*detail;out.data[i+c]=noise[i+c]*(1-clear)+base*clear}
+    out.data[i+3]=255;
+  }
+  art.putImageData(out,0,0);$('steps').value=n;$('stepn').textContent=n;
+}
+const stopArt=()=>{clearInterval(anim_);anim_=null};
+function runArt(from,to,ms,end){
+  stopArt();$('art').classList.remove('done');let n=from;paintArt(n);
+  anim_=setInterval(()=>{n+=to>from?1:-1;paintArt(n);if(n===to){stopArt();end&&end()}},ms);
+}
+const artSay=t=>{$('artsay').textContent=t};
+function endGameArt(msg){if(secret===null)return;secret=null;$('guesses').replaceChildren();$('gamesay').textContent=msg}
+function choosePick(i){
+  stopArt();endGameArt('Jogo cancelado.');pick=i;prepare();paintArt(0);$('art').classList.remove('done');
+  [...$('picks').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  artSay(`Pedido: "${ART[i][1]}". Por enquanto só há ruído. Aperte Gerar imagem.`);
+}
+function emojiButton([e,name],fn){const b=document.createElement('button');b.type='button';b.textContent=e;b.title=name;b.setAttribute('aria-label',name);b.onclick=fn;return b}
+ART.forEach((a,i)=>$('picks').appendChild(emojiButton(a,()=>choosePick(i))));
+$('gen').onclick=()=>{endGameArt('Jogo cancelado.');prepare();choosePressed();artSay('Limpando o ruído... primeiro aparecem as manchas de cor, depois os detalhes.');
+  runArt(0,STEPS,150,()=>{mark('imagem');$('art').classList.add('done');artSay(`Pronto: ${ART[pick][1]}! Gere de novo e veja que sai um pouco diferente.`)})};
+function choosePressed(){[...$('picks').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===pick))}
+$('seed').onclick=()=>{stopArt();endGameArt('Jogo cancelado.');prepare();choosePressed();paintArt(0);$('art').classList.remove('done');artSay('Novo ruído sorteado. Cada começo gera uma imagem um pouco diferente.')};
+$('dirty').onclick=()=>{endGameArt('Jogo cancelado.');choosePressed();artSay('No treino é ao contrário: a imagem limpa vai ficando suja, passo a passo.');runArt(STEPS,0,110,()=>artSay('Virou puro ruído. É daqui que a criação começa.'))};
+$('steps').oninput=()=>{stopArt();endGameArt('Jogo cancelado.');paintArt(+$('steps').value);$('art').classList.remove('done')};
+$('mystery').onclick=()=>{
+  stopArt();secret=Math.random()*ART.length|0;pick=secret;prepare();
+  [...$('picks').children].forEach(b=>b.setAttribute('aria-pressed',false));
+  artSay('Desenho secreto sendo gerado...');$('gamesay').textContent='Qual você acha que é?';$('steps').disabled=true;
+  $('guesses').replaceChildren(...ART.map((a,i)=>emojiButton(a,e=>{
+    if(secret===null)return;
+    if(i!==secret){e.currentTarget.disabled=true;score=Math.max(0,score-5);$('score').textContent=score;$('gamesay').textContent='Não é esse. Perdeu 5 pontos, tente outro.';return}
+    mark('imagem');const win=STEPS-at_+10;score+=win;$('score').textContent=score;stopArt();paintArt(STEPS);$('art').classList.add('done');
+    artSay(`Era ${ART[i][1]}!`);$('steps').disabled=false;endGameArt(`Acertou! +${win} pontos.`);
+  })));
+  runArt(0,STEPS,400,()=>{$('steps').disabled=false;artSay(`Era ${ART[secret][1]}.`);endGameArt('Tempo esgotado. Jogue de novo!')});
+};
+// qualquer outro comando encerra o jogo e libera o controle de passos
+['picks','gen','seed','dirty'].forEach(id=>$(id).addEventListener('click',()=>{$('steps').disabled=false}));
+choosePick(0);
+
+/* ---------- agente: observar, planejar, agir, conferir ---------- */
+const N=6,GOALS=[['🍎','🍌','🍓'],['🍌','🍓'],['🍉','🍎']],NAMES={'🍎':'a maçã','🍌':'a banana','🍓':'o morango','🍉':'a melancia'};
+let cells,me,bag=[],plan=[],mission=0,working=false;
+const tiles=Array.from({length:N*N},(_,i)=>{const b=document.createElement('button');b.type='button';b.onclick=()=>{
+  if(i===me||(cells[i]&&cells[i]!=='🪨'))return;cells[i]=cells[i]?'':'🪨';drawGrid()};$('grid').appendChild(b);return b});
+function drawGrid(){tiles.forEach((b,i)=>{
+  const t=i===me?'🤖':cells[i];
+  if(b.dataset.t!==t){b.dataset.t=t;const e=document.createElement('span');e.textContent=t;b.replaceChildren(e)}
+  b.classList.toggle('me',i===me);b.classList.toggle('plan',plan.includes(i)&&i!==me);
+  b.setAttribute('aria-label',`Linha ${(i/N|0)+1}, coluna ${i%N+1}: ${t||'vazio'}`)})}
+const phase4=n=>[0,1,2,3].forEach(i=>$('a'+i).classList.toggle('on',i===n));
+function note(t){const li=document.createElement('li');li.textContent=t;$('log').appendChild(li);$('log').scrollTop=1e6}
+function route(wanted){ // busca em largura: caminho mais curto até uma fruta que falta
+  const prev=new Map([[me,null]]),line=[me];
+  while(line.length){const c=line.shift();
+    if(wanted.includes(cells[c])){const p=[];for(let x=c;x!==me;x=prev.get(x))p.unshift(x);return p}
+    const r=c/N|0,k=c%N;
+    [[r-1,k],[r+1,k],[r,k-1],[r,k+1]].forEach(([y,x])=>{const n=y*N+x;if(y<0||x<0||y>=N||x>=N||prev.has(n)||cells[n]==='🪨')return;prev.set(n,c);line.push(n)});
+  }
+  return null;
+}
+function newMap(){
+  mission++;working=false;me=0;bag=[];plan=[];cells=Array(N*N).fill('');
+  const free=Array.from({length:N*N-1},(_,i)=>i+1).sort(()=>Math.random()-.5);
+  ['🍎','🍌','🍓','🍉','🪨','🪨','🪨','🪨','🪨'].forEach((e,i)=>cells[free[i]]=e);
+  $('log').replaceChildren();$('bag').textContent='vazia';$('ask').hidden=true;$('go').disabled=false;phase4(-1);drawGrid();note('Estou pronto. Escolha uma missão!');
+}
+async function work(){
+  if(working)return;const id=++mission,goal=GOALS[$('goal').value];
+  if(goal.some(f=>!bag.includes(f)&&!cells.includes(f)))newMap(),mission=id;
+  working=true;$('go').disabled=$('goal').disabled=true;$('ask').hidden=true;
+  bag=bag.filter(f=>goal.includes(f));note(`🎯 Objetivo: pegar ${goal.map(f=>NAMES[f]).join(', ')}.`);
+  let last='';
+  while(id===mission){
+    const missing=goal.filter(f=>!bag.includes(f));
+    phase4(3);$('bag').textContent=bag.join(' ')||'vazia';
+    if(!missing.length)break;
+    phase4(0);await wait(350);if(id!==mission)return;
+    phase4(1);const path=route(missing);
+    if(!path){plan=[];drawGrid();note(`🙋 Preciso de ajuda: não há caminho até ${missing.map(f=>NAMES[f]).join(' nem ')}. Tire uma pedra e dê a missão de novo.`);finish();return}
+    const target=cells[path[path.length-1]],key=target+path.join();
+    plan=path;drawGrid();
+    // anota só quando o plano muda de verdade
+    if(!last.endsWith(key)){note(last.startsWith(target)?'🔁 O mapa mudou. Fiz um novo caminho.':`💭 Vou buscar ${NAMES[target]}: ${path.length} passo(s).`);await wait(700);if(id!==mission)return}
+    if(cells[path[0]]==='🪨'){last=target;continue}
+    phase4(2);me=path.shift();last=target+(path.length?target+path.join():'');
+    if(missing.includes(cells[me])){note(`🦾 Peguei ${NAMES[cells[me]]}!`);bag.push(cells[me]);cells[me]='';last=''}
+    drawGrid();await wait(450);
+  }
+  if(id!==mission)return;
+  plan=[];drawGrid();note('🔎 Conferi a mochila: está tudo aqui. Posso entregar?');$('ask').hidden=false;finish();
+}
+function finish(){working=false;$('go').disabled=$('goal').disabled=false}
+function stopAgent(){if(!working)return;mission++;plan=[];finish();drawGrid();note('⏸️ Missão pausada.')}
+$('go').onclick=work;
+$('newmap').onclick=()=>{$('goal').disabled=false;newMap()};
+$('goal').onchange=()=>{bag=[];$('bag').textContent='vazia';$('ask').hidden=true};
+$('yes').onclick=()=>{mark('agente');$('ask').hidden=true;note('🎉 Entregue! Missão cumprida com a sua permissão.');bag=[];$('bag').textContent='vazia'};
+$('no').onclick=()=>{mark('agente');$('ask').hidden=true;note('✋ Certo, vou guardar a mochila e esperar. Quem decide é você.')};
+newMap();
+
+/* ---------- cartão do inventor ---------- */
+const ROBOTS=[
+ ['rede','🧠','Rede neural','Use "Treinar rápido" até o fim.','Uma rede neural aprende ajustando suas ligações.'],
+ ['robo','🤖','Ensine o robô','Dê a aula e faça a prova.','Máquinas aprendem com os exemplos que recebem.'],
+ ['pln','💬','Robô leitor','Leia uma frase e ensine a resposta.','Computadores buscam pistas nas palavras, e podem errar.'],
+ ['imagem','🎨','Robô artista','Gere uma imagem até o fim.','Uma imagem pode surgir do ruído, passo a passo.'],
+ ['visao','👁️','Robô observador','Desenhe pelo menos 8 quadradinhos.','Para o computador, uma imagem é uma tabela de números.'],
+ ['agente','🧭','Robô agente','Cumpra a missão e responda ao robô.','Agentes planejam e agem, com pessoas no controle.']];
+const KEY='robo-frutas-selos';
+let done=new Set();
+try{done=new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}};
+function mark(id){if(done.has(id))return;done.add(id);store();prize();bolhia.cheer(done.size===ROBOTS.length);
+  const r=ROBOTS.find(r=>r[0]===id),n=document.createElement('div');n.className='toast';n.setAttribute('role','status');
+  n.textContent=done.size===ROBOTS.length?'🏅 Cartão liberado! Role até o fim da página.':`${r[1]} Selo conquistado: ${done.size} de ${ROBOTS.length}`;
+  document.body.appendChild(n);setTimeout(()=>n.remove(),4000)}
+function prize(){
+  $('stamps').replaceChildren(...ROBOTS.map(([id,icon,name,how])=>{const li=document.createElement('li'),t=document.createElement('small'),ok=done.has(id);
+    li.className=ok?'ok':'';li.textContent=`${ok?'✅':'🔒'} ${icon} ${name}`;t.textContent=ok?'Selo conquistado':how;li.appendChild(t);return li}));
+  const all=ROBOTS.every(r=>done.has(r[0])),n=ROBOTS.filter(r=>!done.has(r[0])).length;
+  $('left').textContent=all?'Parabéns! Você passou pelos 6 robôs.':`Passe pelos 6 robôs para liberar o cartão. ${n===1?'Falta 1.':`Faltam ${n}.`}`;
+  $('cardbox').hidden=!all;
+  ROBOTS.forEach(([id,icon])=>{const b=$('tab-'+id);b.classList.toggle('won',done.has(id))});
+  if(all)drawCard();
+}
+function drawCard(){
+  const c=$('cert'),g=c.getContext('2d'),W=c.width,H=c.height;
+  const box=(x,y,w,h,r,fill)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fillStyle=fill;g.fill()};
+  const text=(t,x,y,size,color,weight=700,font='Nunito',align='left',max)=>{g.font=`${weight} ${size}px "${font}",Nunito,sans-serif`;g.fillStyle=color;g.textAlign=align;g.fillText(t,x,y,max)};
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  box(30,30,W-60,H-60,48,'#ffcc33');box(48,48,W-96,H-96,34,'#eef4ff');box(80,80,W-160,250,30,'#101640');
+  box(150,150,150,125,40,'#b9c4ff');box(214,108,22,50,8,'#b9c4ff');
+  g.fillStyle='#ffcc33';g.beginPath();g.arc(225,112,20,0,7);g.fill();
+  box(184,183,28,36,14,'#17214a');box(238,183,28,36,14,'#17214a');
+  g.fillStyle='#17214a';g.beginPath();g.arc(225,236,28,0,Math.PI);g.fill();
+  text('Cartão do Inventor de IA',360,200,76,'#fff',800,'Baloo 2','left',1200);
+  text('Bolhia: como as máquinas aprendem',362,265,36,'#ffcc33',700);
+  text('Este cartão celebra que',W/2,400,34,'#56608a',500,'Nunito','center');
+  const name=$('kid').value.trim();
+  if(name)text(name,W/2,485,76,'#4b3fd6',800,'Baloo 2','center',1300);
+  g.fillStyle='#4b3fd6';g.fillRect(W/2-480,505,960,4);
+  text('passou pelos 6 robôs e descobriu que:',W/2,565,34,'#56608a',500,'Nunito','center');
+  ROBOTS.forEach(([,icon,title,,learned],i)=>{const y=600+i*92;
+    box(120,y,W-240,78,22,'#fff');text(icon,150,y+54,44,'#17214a');
+    text(title,230,y+50,32,'#4b3fd6',800,'Nunito','left',300);text(learned,560,y+50,32,'#17214a',700,'Nunito','left',970)});
+  g.fillStyle='#17214a';g.fillRect(150,1195,460,2);g.fillRect(W-610,1195,460,2);
+  const prof=$('teacher').value.trim();
+  if(prof)text(prof,W-380,1184,32,'#17214a',700,'Nunito','center',450);
+  text('Data',380,1222,24,'#56608a',500,'Nunito','center');text('Professor(a)',W-380,1222,24,'#56608a',500,'Nunito','center');
+  text(new Date().toLocaleDateString('pt-BR'),380,1184,32,'#17214a',700,'Nunito','center');
+  text('Com a ajuda de '+BOLHIA+' 🤖',W/2,1192,28,'#4b3fd6',800,'Nunito','center',440);
+}
+const savemsg=t=>{$('savemsg').textContent=t};
+const hideBackup=()=>{$('backup').hidden=true};
+function showBackup(msg){$('certimg').src=$('cert').toDataURL('image/png');$('backup').hidden=false;savemsg(msg)}
+$('kid').oninput=$('teacher').oninput=()=>{drawCard();savemsg('');hideBackup()};
+$('newkid').onclick=()=>{const b=$('newkid');
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Toque de novo para apagar os selos';setTimeout(()=>{delete b.dataset.sure;b.textContent='Começar outro aluno'},4000);return}
+  delete b.dataset.sure;b.textContent='Começar outro aluno';done=new Set();store();$('kid').value='';savemsg('');hideBackup();prize()};
+const ready=Promise.resolve(window.claude&&window.claude.use?window.claude.use('downloads'):null).catch(()=>null);
+if(document.fonts){Promise.all(['800 40px "Baloo 2"','700 30px Nunito','500 30px Nunito'].map(f=>document.fonts.load(f))).then(()=>prize()).catch(()=>{})}
+
+/* ---------- mascote: Bolhia (troque o nome aqui se quiser) ---------- */
+const BOLHIA='Bolhia';
+const bolhia=(()=>{
+  const box=$('mascot'),btn=$('mbtn'),bub=$('mbubble'),noop={visit(){},cheer(){},say(){}};
+  const TIPS={
+    rede:[`Oi, eu sou ${BOLHIA}! 👋 Aperte "Mostrar uma fruta" e veja a rede palpitar.`,'Cada ligação é um botão de volume. Repare nas grossas e nas finas!','Treine rápido e olhe a nota subir.'],
+    robo:[`Agora você é o professor! Eu vou prestar muita atenção. 🤖`,'Quanto mais certo você ensinar, melhor eu vou na prova.'],
+    pln:['Vou procurar pistas nas suas palavras. Tente me enganar! 😄','Palavras novas eu ainda não conheço. Me ensine!'],
+    imagem:['Vamos ver uma imagem nascer do ruído? ✨','Tente mexer nos passos de limpeza com a barrinha.'],
+    visao:['Eu não vejo desenhos, só números! Pinte e olhe a tabela. 🔢','Quanto mais claro o pontinho, maior o número.'],
+    agente:['Eu só entrego a missão com a sua permissão. 🧭','Coloque pedras no caminho e veja o que eu faço!']
+  };
+  if(!window.THREE){box.hidden=true;return noop}
+  try{
+    const T=THREE,cv=document.createElement('canvas');btn.appendChild(cv);
+    const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1.15,.1,50);cam.position.set(0,.2,8);cam.lookAt(0,.2,0);
+    scene.add(new T.AmbientLight(0xffffff,.75));
+    const sun=new T.DirectionalLight(0xffffff,.85);sun.position.set(2.5,4,6);scene.add(sun);
+    const rim=new T.DirectionalLight(0x7fe9ff,.5);rim.position.set(-4,1,-2);scene.add(rim);
+    const mat=(c,o={})=>new T.MeshStandardMaterial({color:c,roughness:.35,...o});
+    const glass=c=>new T.MeshStandardMaterial({color:c,roughness:.12,metalness:.05,transparent:true,opacity:.88,emissive:c,emissiveIntensity:.18});
+    const ball=new T.SphereGeometry(1,32,24);
+    const part=(m,x,y,z,sx,sy,sz)=>{const o=new T.Mesh(ball,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);return o};
+    const white=0xf6f3fb,purple=0x6a3fc9,deep=0x3b1f86,cyan=0x4fe3f5,navy=0x120e2b;
+    const root=new T.Group();scene.add(root);
+
+    root.add(part(new T.MeshPhysicalMaterial({color:white,roughness:.3,clearcoat:.6,clearcoatRoughness:.25}),0,0,0,1.3,1,1)); // corpo/cabeça
+    root.add(part(mat(navy,{roughness:.12,metalness:.3}),0,.02,.62,.92,.66,.45));                                          // visor
+    root.add(part(new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.14}),-.32,.4,1.02,.38,.07,.05));       // brilho
+    const eyeM=mat(cyan,{emissive:cyan,emissiveIntensity:.9});
+    const eyes=[-1,1].map(s=>{const e=new T.Mesh(new T.TorusGeometry(.2,.055,10,24,Math.PI),eyeM);e.position.set(s*.4,-.02,1.05);root.add(e);return e});
+    // fones roxos
+    [-1,1].forEach(s=>{
+      const cup=new T.Mesh(new T.CylinderGeometry(.4,.4,.34,28),mat(purple,{roughness:.3}));cup.rotation.z=Math.PI/2;cup.position.set(s*1.32,-.02,0);root.add(cup);
+      const ring=new T.Mesh(new T.TorusGeometry(.27,.05,10,28),mat(0xa27cf2,{emissive:0x6a3fc9,emissiveIntensity:.3}));ring.rotation.y=Math.PI/2;ring.position.set(s*1.5,-.02,0);root.add(ring);
+      root.add(part(mat(deep),s*1.0,.78,.15,.14,.14,.14));       // juntas
+      root.add(part(mat(deep),s*.72,-.82,.3,.14,.14,.14));
+    });
+    root.add(part(mat(deep),0,-.98,.25,.3,.1,.2));
+    // asinhas de cristal
+    const wingG=new T.ConeGeometry(.34,1.35,6);wingG.translate(0,.675,0);
+    const wings=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*1.2,.62,-.1);g.userData.base=s*.62;g.rotation.z=g.userData.base;
+      const w=new T.Mesh(wingG,glass(cyan));w.scale.z=.3;g.add(w);root.add(g);return g});
+    // pezinhos de cristal
+    const footG=new T.ConeGeometry(.22,.85,6);footG.translate(0,.425,0);
+    [-1,1].forEach(s=>{const g=new T.Group();g.position.set(s*.72,-.88,.2);g.rotation.z=s*.38;
+      const f=new T.Mesh(footG,glass(cyan));f.rotation.x=Math.PI;f.scale.z=.8;g.add(f);root.add(g)});
+    // auréola roxa
+    const halo=new T.Mesh(new T.TorusGeometry(.78,.065,14,48),mat(0x9a6cf5,{emissive:0x7a4be0,emissiveIntensity:.55,roughness:.2}));
+    halo.rotation.x=Math.PI/2-.12;halo.position.y=1.78;root.add(halo);
+
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,calm=reduce?0:1;
+    let act=null,tx=0,ty=0;
+    const start=(k,d)=>{act={k,t0:performance.now(),d}};
+    addEventListener('pointermove',e=>{const r=btn.getBoundingClientRect();
+      tx=Math.max(-.5,Math.min(.5,(e.clientX-r.left-r.width/2)/innerWidth*1.4));
+      ty=Math.max(-.3,Math.min(.3,(e.clientY-r.top-r.height/2)/innerHeight*.8))});
+    new ResizeObserver(()=>{const w=btn.clientWidth,h=btn.clientHeight;if(w&&h){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}}).observe(btn);
+    function frame(now){
+      const t=now/1000;let jump=0,flap=0,spin=0;
+      if(act){const p=(now-act.t0)/act.d;
+        if(p>=1)act=null;
+        else if(act.k==='cheer'){jump=Math.abs(Math.sin(p*Math.PI*2))*.4*(1-p)*calm;flap=Math.sin(p*Math.PI*10)*.35*calm;spin=p*Math.PI*2*calm}
+        else if(act.k==='wave'){flap=Math.sin(p*Math.PI*6)*.3*calm}}
+      root.position.y=Math.sin(t*1.8)*.08*calm+jump;
+      root.rotation.y+=(tx-root.rotation.y)*.1;root.rotation.x+=(ty*.6-root.rotation.x)*.1;
+      root.rotation.z=Math.sin(t*1.1)*.03*calm;
+      wings.forEach((g,i)=>{g.rotation.z=g.userData.base+(i?-1:1)*(flap+Math.sin(t*2.4)*.05*calm)});
+      halo.position.y=1.78+Math.sin(t*2.2+1)*.05*calm;halo.rotation.z=t*.5*calm+spin;
+      const blink=now%3800<130?.1:1;eyes.forEach(e=>e.scale.y=blink);
+      R.render(scene,cam);requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+
+    let tm=0,cur='rede';const seen=new Set(),n={};
+    function say(text,ms=6500){bub.textContent=text;bub.hidden=false;bub.style.animation='none';void bub.offsetWidth;bub.style.animation='';
+      clearTimeout(tm);tm=setTimeout(()=>{bub.hidden=true},ms)}
+    btn.onclick=()=>{const l=TIPS[cur];n[cur]=((n[cur]||0)+1)%l.length;say(l[n[cur]]);start('wave',1200)};
+    return{
+      say,
+      visit(name){cur=name;
+        if(!seen.has(name)){seen.add(name);setTimeout(()=>{if(cur===name){say(TIPS[name][0]);start('wave',1400)}},500)}
+        else{bub.hidden=true;start('wave',1000)}},
+      cheer(all){start('cheer',1000);if(all)say('Você conseguiu! Seu cartão de inventor está lá embaixo. 🏅',8000)}
+    };
+  }catch(err){box.hidden=true;return noop}
+})();
+
+/* ---------- robô observador: grade de pixels ---------- */
+(function(){
+  const N=8,LEVELS=[[0,'Preto'],[3,'Cinza escuro'],[6,'Cinza claro'],[9,'Branco']];
+  const grid=new Array(N*N).fill(9),touched=new Set();
+  let brush=0,painting=false,focusI=0,told=false;
+  const pix=$('pix'),nums=$('nums'),say=$('pixsay');
+  const gray=v=>{const g=Math.round(v/9*255);return `rgb(${g},${g},${g})`};
+  const word=v=>v<=1?'bem escuro':v<=4?'escuro':v<=7?'claro':'bem claro';
+  const pos=i=>`linha ${Math.floor(i/N)+1}, coluna ${i%N+1}`;
+  const cells=[],tds=[];
+  for(let i=0;i<N*N;i++){
+    const b=document.createElement('button');b.type='button';b.dataset.i=i;b.tabIndex=i===0?0:-1;pix.appendChild(b);cells.push(b);
+  }
+  for(let r=0;r<N;r++){const tr=document.createElement('tr');
+    for(let c=0;c<N;c++){const td=document.createElement('td');tr.appendChild(td);tds.push(td)}
+    nums.appendChild(tr)}
+  LEVELS.forEach(([v,name])=>{const b=document.createElement('button');b.type='button';
+    b.innerHTML=`<i style="background:${gray(v)}"></i><span>${name} (${v})</span>`;
+    b.setAttribute('aria-pressed',v===brush);b.onclick=()=>{brush=v;[...$('brush').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+    $('brush').appendChild(b)});
+  function render(i){
+    const v=grid[i];cells[i].style.background=gray(v);cells[i].style.setProperty('--tc',v>4?'#17214a':'#fff');
+    cells[i].textContent=v;cells[i].setAttribute('aria-label',`${pos(i)}, brilho ${v}`);tds[i].textContent=v}
+  const renderAll=()=>grid.forEach((_,i)=>render(i));
+  let cur=-1;
+  function point(i){
+    if(cur>=0){cells[cur].classList.remove('cur');tds[cur].classList.remove('cur')}
+    cur=i;if(i<0)return;
+    cells[i].classList.add('cur');tds[i].classList.add('cur');
+    say.textContent=`Pixel da ${pos(i)}: brilho ${grid[i]}, ${word(grid[i])}.`}
+  function paint(i){
+    if(grid[i]===brush){point(i);return}
+    grid[i]=brush;touched.add(i);render(i);point(i);
+    if(!told){told=true;bolhia.say('Hmm... para mim isso são só números! Olhe a tabela ao lado. 🔢')}
+    if(touched.size>=8)mark('visao')}
+  const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);const b=el&&el.closest&&el.closest('#pix button');return b?+b.dataset.i:-1};
+  pix.addEventListener('pointerdown',e=>{const i=cellAt(e);if(i<0)return;e.preventDefault();painting=true;setFocus(i,false);paint(i)});
+  pix.addEventListener('pointermove',e=>{const i=cellAt(e);if(i<0)return;if(painting)paint(i);else point(i)});
+  addEventListener('pointerup',()=>{painting=false});addEventListener('pointercancel',()=>{painting=false});
+  pix.addEventListener('pointerleave',()=>{if(!painting)point(-1)});
+  function setFocus(i,focus=true){cells[focusI].tabIndex=-1;focusI=i;cells[i].tabIndex=0;if(focus)cells[i].focus()}
+  pix.addEventListener('focusin',e=>{const i=+e.target.dataset.i;if(!isNaN(i)){focusI=i;point(i)}});
+  pix.addEventListener('keydown',e=>{
+    const r=Math.floor(focusI/N),c=focusI%N;let n=null;
+    if(e.key==='ArrowRight')n=r*N+Math.min(N-1,c+1);else if(e.key==='ArrowLeft')n=r*N+Math.max(0,c-1);
+    else if(e.key==='ArrowDown')n=Math.min(N-1,r+1)*N+c;else if(e.key==='ArrowUp')n=Math.max(0,r-1)*N+c;
+    else if(e.key==='Enter'||e.key===' '){e.preventDefault();paint(focusI);return}
+    if(n!==null){e.preventDefault();setFocus(n)}});
+  $('shownum').onchange=e=>pix.classList.toggle('shownum',e.target.checked);
+  const PRESETS={
+    pSmile:['99000099','90999909','09099090','09999990','09099090','09900990','90999909','99000099'],
+    pHeart:['93399339','33333333','33333333','33333333','93333339','99333399','99933999','99999999'],
+    pApple:['99990669','99330339','93333339','93333339','93333339','93333339','99333399','99933999']};
+  Object.entries(PRESETS).forEach(([id,rows])=>$(id).onclick=()=>{
+    rows.join('').split('').forEach((ch,i)=>grid[i]=+ch);renderAll();point(-1);
+    say.textContent='Veja como o desenho virou uma tabela de números. Os claros são 9 e os escuros, perto de 0.'});
+  $('pClear').onclick=()=>{grid.fill(9);renderAll();point(-1);say.textContent='Tudo branco: todos os pixels valem 9.'};
+  renderAll();
+})();
+
+/* ---------- abas ---------- */
+const TABS=['rede','robo','pln','imagem','visao','agente'];
+const fromHash=()=>TABS.find(n=>location.hash==='#'+n)||'rede';
+function tab(name){
+  TABS.forEach(n=>{$('view-'+n).hidden=n!==name;$('tab-'+n).setAttribute('aria-selected',n===name)});
+  bolhia.visit(name);
+  if(name==='rede')drawChart();else stopAuto();
+  if(name!=='agente')stopAgent();
+  if(name!=='imagem'&&anim_){stopArt();$('steps').disabled=false;endGameArt('Jogo pausado. Jogue de novo!')}
+}
+TABS.forEach(n=>$('tab-'+n).onclick=()=>{tab(n);try{history_.replaceState(null,'','#'+n)}catch(e){}});
+const history_=window.history;  // "history" já é o gráfico de notas
+addEventListener('hashchange',()=>tab(fromHash()));
+addEventListener('resize',drawChart);
+init();refresh();tab(fromHash());prize();
+})();
+</script>
+
+</body></html>
