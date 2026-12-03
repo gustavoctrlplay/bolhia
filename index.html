@@ -812,7 +812,7 @@ header .mbubble{max-width:260px}
 </div>
 
 <div id="view-cartao" class="view" role="tabpanel" aria-labelledby="tab-cartao" hidden>
-<div class="stop"><div class="badge">FASE 7 DE 7<span aria-hidden="true"><i data-k="robo"></i><i data-k="visao"></i><i data-k="imagem"></i><i data-k="pln"></i><i data-k="rede"></i><i data-k="agente"></i><i data-k="cartao" class=here></i></span></div><h2>Cartão de inventor</h2><p>Escreva seu nome e baixe ou imprima o seu cartão.</p><button type="button" class="info" aria-expanded="false">💡 Entenda</button></div>
+<div class="stop"><div class="badge">FASE 7 DE 7<span aria-hidden="true"><i data-k="robo"></i><i data-k="visao"></i><i data-k="imagem"></i><i data-k="pln"></i><i data-k="rede"></i><i data-k="agente"></i><i data-k="cartao" class=here></i></span></div><h2>Cartão de inventor</h2><p>Escreva seu nome e escolha o seu título.</p><button type="button" class="info" aria-expanded="false">💡 Entenda</button></div>
 <div class="cardview">
   <section class="box album" id="prize">
     <h3>Seu álbum de figurinhas</h3>
@@ -833,10 +833,7 @@ header .mbubble{max-width:260px}
     <input type="text" id="teacher" maxlength="32" autocomplete="off" placeholder="Nome do(a) professor(a)">
     <label for="title">Seu título</label>
     <select id="title"><option>Inventor(a) de IA</option><option>Mestre dos Robôs</option><option>Cientista Supremo(a)</option><option>Caçador(a) de Pistas</option><option>Treinador(a) de Máquinas</option><option>Super Programador(a)</option></select>
-    <div class="row"><button type="button" class="primary" id="dl">⬇️ Baixar</button><button type="button" id="prt">🖨️ Imprimir</button></div>
-    <p id="savemsg" aria-live="polite"></p>
     <div class="row fine"><button type="button" id="newkid">Começar outro aluno</button></div>
-    <div id="backup" hidden><button type="button" id="closebackup" style="float:right">✕ Fechar</button><p><b>Plano B:</b> no celular, segure o dedo sobre a imagem abaixo e escolha salvar. No computador, clique nela com o botão direito e escolha "Salvar imagem como".</p><img id="certimg" alt="Seu cartão de inventor"></div>
   </section>
 </div>
 </div>
@@ -844,7 +841,6 @@ header .mbubble{max-width:260px}
 </div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
-<img id="printimg" alt="Cartão de inventor para imprimir">
 
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introT" hidden>
   <div class="fruits" aria-hidden="true"><span style="--x:6%;--d:0s;--s:2.2rem">🍎</span><span style="--x:18%;--d:-5s;--s:1.8rem">🍌</span><span style="--x:30%;--d:-9s;--s:2.4rem">🍓</span><span style="--x:44%;--d:-3s;--s:1.9rem">🍉</span><span style="--x:57%;--d:-11s;--s:2.2rem">🍊</span><span style="--x:70%;--d:-7s;--s:1.8rem">🍇</span><span style="--x:82%;--d:-2s;--s:2.4rem">🍐</span><span style="--x:93%;--d:-10s;--s:2rem">🍒</span></div>
@@ -1745,9 +1741,8 @@ function drawCard(){
   text('Com a ajuda de '+BOLHIA+' 🤖',W/2,1192,28,'#5b32c4',800,'Atkinson Hyperlegible','center',440);
   confetti(700,1211,980,1226,5);
 }
-const savemsg=t=>{$('savemsg').textContent=t};
-const hideBackup=()=>{$('backup').hidden=true};
-function showBackup(msg){$('certimg').src=$('cert').toDataURL('image/png');$('backup').hidden=false;savemsg(msg)}
+const savemsg=()=>{};
+const hideBackup=()=>{};
 $('kid').oninput=$('teacher').oninput=()=>{drawCard();savemsg('');hideBackup()};
 $('title').onchange=()=>{drawCard();savemsg('');hideBackup();FX.sfx('win');FX.burst($('cert'),40,['⭐','✨','🎉'])};
 // cartão que inclina com o mouse e solta confete ao clicar
@@ -2276,15 +2271,10 @@ document.querySelectorAll('.info').forEach(b=>b.onclick=()=>{const l=b.closest('
 document.querySelectorAll('.learn .x').forEach(x=>x.onclick=()=>{const v=x.closest('.view');closeLearn();v.querySelector('.info').focus()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeLearn()});
 $('gopending').onclick=()=>{const r=ROBOTS.find(r=>!done.has(r[0]));if(r){FX.sfx('whoosh');go_(r[0])}};
-$('closebackup').onclick=hideBackup;
 function cardSaved(){if(cardDone)return;cardDone=true;try{localStorage.setItem(KEY2,'1')}catch(e){}prize();
   FX.sfx('win');FX.rain();FX.stamp($('view-cartao'),'Fase 7 completa!',true);bolhia.say('Você concluiu as 7 fases! Parabéns, inventor(a)! 🎉',8000)}
-$('dl').onclick=()=>{drawCard();const nm=($('kid').value.trim()||'cartao').replace(/[^\p{L}\p{N}]+/gu,'-');
-  try{$('cert').toBlob(b=>{if(!b){showBackup('Não consegui baixar direto. Use o plano B.');return}
-    const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=`cartao-bolhia-${nm}.png`;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(u),4000);savemsg('Cartão baixado!');cardSaved()},'image/png')}catch(e){showBackup('Não consegui baixar direto. Use o plano B.')}};
-$('prt').onclick=()=>{drawCard();try{$('printimg').src=$('cert').toDataURL('image/png')}catch(e){showBackup('Não consegui preparar a impressão. Use o plano B.');return}
-  setTimeout(()=>{window.print();savemsg('Pronto para imprimir!');cardSaved()},150)};
+// sem botão de salvar: a fase 7 conta como concluída quando o aluno escreve o nome
+let kidT=0;$('kid').addEventListener('input',()=>{clearTimeout(kidT);kidT=setTimeout(()=>{if($('kid').value.trim().length>=2)cardSaved()},1500)});
 const history_=window.history;  // "history" já é o gráfico de notas
 addEventListener('hashchange',()=>tab(fromHash()));
 addEventListener('resize',drawChart);
